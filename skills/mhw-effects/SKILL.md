@@ -1,0 +1,109 @@
+---
+name: mhw-effects
+description: Build, recolour, fix, or review Monster Hunter World Iceborne visual effects (.efx files, .epv3 call tables, weapon trails/glows, always-on armour effects, and per-piece effect plugins). Use whenever a task touches VFX/EFX, EPV3, EVWP table numbers, effect textures/.uvs, or an effect that does not show, has the wrong colour, or never stops.
+---
+
+# MHW Effects (`.efx` / `.epv3`)
+
+Evidence tags: `[confirmed in game]` = verified live in Monster Hunter World: Iceborne; `[measured]` = verified in files, renders, or the headless simulator; `[untested]` = wiki, other mods, or theory.
+Placeholders: `<MHW_DIR>` = game install directory, `<WORKSPACE>` = local working directory, `<UNPACKED_CHUNKS>` = unpacked vanilla game chunks, `<MODS_CACHE>` = mod manager staging cache.
+Related skills: `mhw-mod-workflow` (backup, review, install, report), `mhw-toolchain` (headless Blender & EFX Editor rules), `mhw-file-formats` (byte layouts), `mhw-textures-paint` (`.tex` formats, sRGB), `mhw-troubleshooting`.
+
+Reference files:
+- [reference/rules-and-values.md](reference/rules-and-values.md): field values, recipes, size targets, units, and self-lit shader scans.
+- [reference/lessons.md](reference/lessons.md): symptom -> cause table, rejected guesses, and weapon/armour class notes.
+
+## 1. How an Effect Gets Played
+
+1. Nothing registers an `.efx`. The game loads a path when a caller invokes it; `nativePC/<same path>` overrides the vanilla file. `[measured]`
+2. Callers: `[measured]`
+
+| Caller | File | Notes |
+|---|---|---|
+| Weapon class call table | `wp/<class>/epv/hm_wpNN[_MM].epv3` | Records hold up to 4 `.efx` paths + bone ID + position + 8 EPV colour slots |
+| Weapon model -> which table | `wp/<class>/<id>/mod/<id>.evwp`, `uint32` at byte `0x6C` | `0` = `hm_wpNN.epv3`, `31` = `hm_wpNN_31.epv3` |
+| Weapon local table | `wp/<class>/<id>/epv/<id>.epv3` | Always-on / draw / sheathe groups (only some weapon slots have one) |
+| Armour piece table | `pl/f_equip/plNNN_NNNN/body/epv/f_bodyNNN.epv3` | Record `101` = always on while the **full set** is worn |
+| Animation | `.lmt` clip TIML `EffectParameter1` (`KeyFrameNN` + `WorkNoNN` = call ID) | Inspect TIML tracks in `.lmt` to map moves to call IDs |
+| Game code | IDs never found in any `.lmt` clip (e.g., Dual Blades `2002`, `3800`, `3900/3901`, `5950`) | Hardcoded triggers (e.g., Demon Mode, trail enable, Frostcraft) |
+
+3. A new `.evwp` table number gives that weapon a **private table**: only weapons whose `.evwp` references that number play the custom effects. Proven on Sword and Shield (tables `31`, `19`) and Insect Glaive kinsects (`31`). `[confirmed in game]`
+4. A new table requires both `hm_wpNN_XX.epv3` and `wp/<class>/sound/hm_wpNN_XX.epvsp` (a byte copy of the vanilla `.epvsp` works). `[confirmed in game]` Whether a missing `.epvsp` breaks sounds is `[untested]`.
+5. One call ID can match multiple records; a single call fires all matching records. `[measured]` (data structure) / firing all in one play is consistent with testing `[untested as a single isolated test]`.
+6. An `.efx` plays every entry on its direct-trigger (EOF / play) list each time it is called. Entries off the play list run only when an Action invokes them. `[confirmed in game]`
+7. Shared vanilla files (`wp00_*` Greatsword, `wp01_*` Sword and Shield, `hm_wp00.epv3`) affect **every** weapon of that class. Use a private table and dedicated texture/efx folder for single-weapon effects. `[confirmed in game]`
+8. Critical-hit sparks (`cm_critical_000`, table `common/epv/cm_hitmark.epv3`) are shared across all weapons; a single-weapon crit override is not possible with file replacements alone. `[measured]`
+9. Armour `.epv3` record ID `2000` appears as a per-piece effect in vanilla `pl087` data; whether it plays per piece on custom builds is `[untested]`. Per-piece armour effects can be achieved with a plugin (Section 6).
+
+## 2. Workflow (Every EFX Edit)
+
+1. **Start from vanilla**: find a vanilla `.efx` in `<UNPACKED_CHUNKS>` close to the target visual style and renderer type. Never rebuild from another mod's already-patched `.efx` when you can start from clean vanilla files. `[measured]`
+2. **Map the call first**: confirm which `.epv3` table, group, record, and call ID fire on the target move (by inspecting `.epv3` records and `.lmt` TIML tracks, or placing tinted marker sparkles in free path slots during an in-game test clip). If no record fires on that move, a file-only effect cannot trigger there. `[measured]`
+3. **Edit through the EFX Editor Blender add-on**: run headless Blender (`blender -b`) to import -> edit fields / copy-paste entries / toggle Direct Trigger -> validate -> export -> re-import. Avoid raw hand byte edits on `.efx` binaries. `[measured]`
+4. **Export flags**: always export with `recalc_timl_length=False` and `auto_sort_attributes=False`. Leaving them enabled rewrites TIML durations (e.g., 40 -> 26 frames) and reorders blocks. With both disabled, an unedited vanilla file round-trips byte-identical except for a header memory field. `[measured]`
+5. **RIBBONBLADE flowmap quirk**: `enableFlowmap`, `flowOnce`, and `flowReverse` do not persist through the add-on UI export; patch those flags on the exported binary after export. `[measured]`
+6. **Hide instead of deleting vanilla entries**: deleting entries in vanilla `.efx` files leaves dangling `Subselect`/`Action` references and triggers an export popup that crashes headless Blender. Instead, remove the entry from the direct-trigger play list (preferred, saves particle spawns) or set `TRANSFORM3D.resize = 0`. An empty 72-byte `.efx` cleanly silences a vanilla call. `[measured]`
+7. **Prepare textures properly**: full mip chain, BC7 sRGB (`format 31`), and premultiplied RGB (black RGB wherever alpha = 0) for additive entries; see Section 5.
+8. **Validate before shipping**: verify that all `.uvs`/`.tex`/`.mod3` paths inside `.efx` and `.epv3` resolve cleanly, effect textures are power-of-2 with full mip chains, additive textures have black RGB at alpha 0, alpha borders are clean, and simulated sizes fall within target cm bounds. Diff the edited `.efx`/`.epv3` field-by-field against vanilla. `[measured]`
+9. **Preview and install**: render a preview check (Section 7), review the frames yourself, then follow `mhw-mod-workflow` for backup, install, and reporting.
+10. **Clean up mod-manager leftovers**: when removing files from a rebuilt mod zip (especially shared `wp00_*` files), mod managers often leave the previously deployed files inside `<MHW_DIR>/nativePC`. Compare deployed hashes against the zip, back up and remove leftovers, and restart the game (loaded effects persist in memory). `[confirmed in game]`
+
+## 3. Weapon Effects: What Works
+
+1. **Private table per weapon**: copy the vanilla class table to `hm_wpNN_XX.epv3`, repoint its records to custom `.efx` files under a dedicated folder, copy `hm_wpNN.epvsp` to `hm_wpNN_XX.epvsp`, and set `.evwp` byte `0x6C = XX`. All custom effects become exclusive to that weapon. `[confirmed in game]`
+2. **Reuse existing move calls**: point existing `.epv3` records at your `.efx` files—no animation edits needed. Adding a brand-new call ID to a move requires editing TIML tracks in `.lmt` `[untested]`, and spawning trails on moves with no call at all requires a runtime plugin `[measured]`.
+3. **Attach moving effects to the weapon bone**: use right hand joint `30`, Dual Blades left hand joint `47`, or blade bone `200` (when the record sits on it). Ribbons attached to joint `-1` in a one-shot attack call never move -> zero length -> invisible. `[confirmed in game]`
+4. **Visible blade trails**: use `RIBBONBLADE` **without** a `REFRACTION` block. Vanilla Sword and Shield / Dual Blades trails are refraction haze (appear white/see-through). See [reference/rules-and-values.md](reference/rules-and-values.md) for verified trail recipes. `[confirmed in game]`
+5. **RIBBONBLADE texture axis mapping**: texture **rows (`v`) = time** (the ribbon steps through rows over its life); **columns (`u`) = across blade width**. Small shapes like leaves or flowers painted into a ribbon smear along the swing—spawn them as particles instead. Calibrate UV alignment with a 4-colour horizontal/vertical band test texture before painting final art. `[confirmed in game]`
+6. **Lifespan on pasted entries**: entries copied from always-on files keep `indefiniteLifespan = 1`. In one-shot attack calls, always assign a finite life (`keep`/`vanish` frames) or they will never stop playing. `[confirmed in game]`
+7. **Recolours that "don't take"**: EPV colour slots in call tables (`hm_wpNN.epv3`, local `*.epv3`) and `EXTERN` tables inside the `.efx` override emitter entry colours—recolour those too. `[confirmed in game]`
+8. **Whole-set recolour heuristic**: replace every saturated RGBA field (`max(R,G,B) - min(R,G,B) > 30`) with the theme colour while keeping alpha intact; leave neutral white, grey, and black untouched. `[measured]`
+9. **Vanilla flame flipbooks**: colour-only recolours of vanilla flame `.efx` files look crisp; swapping a vanilla flame flipbook texture for a single still image turns streaks into a pale block. `[confirmed in game]`
+10. **Unwanted full-weapon glow**: always-on `PARENTEMISSIVE` entries illuminate the entire weapon through its emissive mask—a weapon without an EM mask glows completely. Take that entry off the play list. Also never write CMM texture alpha = `255` on weapon textures (CMM alpha drives self-glow). `[confirmed in game]`
+11. **Kinsects**: `.evwp` `0x6C` sets the effect table and `0x64` sets the motion set index; kinsect table calls play **only when the kinsect is powered**. `[confirmed in game]`
+12. **Hitboxes**: weapon hitboxes are controlled by per-class collision files and do not change with model length. `[measured]`
+
+## 4. Armour Effects (Always On, Body Attached)
+
+1. Body `.epv3` (`f_bodyNNN.epv3`) records in group `101` play while the full armour set is equipped; record bone `-1` defers to the `.efx` entry's own `jointNo`. Copy a working vanilla body `.epv3` and swap paths (keep path lengths identical if hex-patching, or re-export cleanly via the add-on). `[confirmed in game]`
+2. A HelmFace slot port must name its body `.epv3` to match the target armour ID (e.g., `f_body105.epv3` for `pl105_0000`). `[measured]`
+3. **Coordinate space**: game axes (`+X` right, `+Y` up, `+Z` forward), units in **centimetres**. `FLOAT6` order is `(x, x_jitter, y, y_jitter, z, z_jitter)`. `ROTATEANIM.spin_velocity` is in degrees per 60 fps frame; negative = clockwise when viewed from the front. `[confirmed in game]`
+4. **Effect meshes (`MESH` entries)**: draw a boneless VFX `.mod3`. Export the parent `xxx.mod3` collection (not a `LOD ALL` sub-collection) so the mod3 group table is populated; group count `0` never draws. `[confirmed in game]`
+5. **Preventing body clipping**: tune `SHADERSETTINGS.depthBias` in small steps (e.g., chest flame card: `-2` sank into the chest, `-15` bled through the bust, `-5` sat cleanly). Attach to the bone that actually skins that region (e.g., sternum bone `2`, not twisting neck bone `3`). `[confirmed in game]`
+6. Two mods writing the same `f_bodyNNN.epv3` path cannot be active simultaneously. `[measured]`
+
+## 5. Textures and Flipbooks for Effects
+
+| Rule | Why | Tag |
+|---|---|---|
+| Full mip chain; build from a mipmapped vanilla `.tex` template (e.g., `<UNPACKED_CHUNKS>/vfx/dds/cm/cm_hahen/cm_hahen_005_BM.tex`, 512 px, 10 mips) | A 1-mip texture looks blocky and sparkles at distance | `[confirmed in game]` |
+| Additive (`blendStateType 2`) textures: RGB must be black `(0,0,0)` wherever alpha = `0` | Additive ignores alpha; non-black transparent texels glow as a pale rectangle | `[confirmed in game]` |
+| `UVSEQUENCE`: `loopingMode = 1`, `loopingOrientation = 0` for a steady flipbook loop | `42` = play once + random flips; orientation `3` = random -> sprite appears to rotate/flip | `[confirmed in game]` |
+| `blendMode = 1` on `BILLBOARD` / `PLANE` | `blendMode = 0` disables emissive and ignores brightness -> faint sprite | `[confirmed in game]` |
+| `RGBFIRE` textures: flame in Green channel, smoke in Red/Blue; tint comes from the block | Keep emitter body colour white and tint via `RGBFIRE` | `[measured]` |
+| Broken texture/UVS path draws a solid plain square | Shell heredocs can eat backslashes in paths; validate paths with a script | `[confirmed in game]` |
+
+Build flipbook `.uvs` files through the EFX Editor add-on's lossless `.uvs` writer (`efx_format/uvs.py`) so sequence counts and UV rects stay exact. `[measured]`
+
+## 6. Per-Piece Armour Effects (SharpPluginLoader)
+
+1. Vanilla armour group `101` only plays when the full armour set is equipped. A lightweight SharpPluginLoader plugin can play an `.epv3` while a single chosen piece (`body`/`arm`/`wst`/`leg`) is worn and end it when removed. `[confirmed in game]`
+2. Move the `.epv3` **off** the vanilla `f_bodyNNN.epv3` path to a custom path; otherwise wearing the full set triggers both the game's native group-101 copy and the plugin's copy (doubled effect). `[confirmed in game]`
+3. Always terminate effects with `sMhEffect::endEffect(handle, 5)`. Calling a virtual stop method on the inner effect object fails to clean up and causes effect instances to pile up. `[confirmed in game]`
+4. Never invoke virtual RTTI/type queries (`GetDti()` / `Is()`) on raw scanned memory—invalid pointers cause uncatchable native access violations. Use safe memory reads (`ReadProcessMemory`) and validate by model path strings. `[confirmed in game]`
+
+## 7. Previews and Review
+
+1. **Headless simulation**: the EFX Editor add-on includes a headless simulator useful for static checks, timing, and approximate scale before booting the game. `[measured]`
+2. **Scale accuracy**: simulated billboard and ribbon sizes match in-game centimetres within ~20%. Billboards below `6 cm` are barely readable; above `150 cm` they obscure the hunter. `[measured]`
+3. **Brightness/alpha quirk**: the simulator multiplies colour by `brightness` and reads colour byte 4 as alpha, so in-game-visible entries with `brightness = 0` or alpha pad byte `0` appear invisible in the sim unless normalized to `1` / `255` for preview. `[measured]`
+4. **Unmodelled behaviour**: game lighting, auto-exposure, bloom, EPV slot tinting (unless explicitly applied), `MESH` item scale, ground-snapped locators, and exact ribbon width calibration are not faithfully modelled offline. Judge final look from in-game video clips. `[measured]`
+5. **Day vs. night consistency**: alpha-blended entries with `presetId = -1` dim dramatically at night. For a steady, self-lit coloured sprite, use alpha blend (`blendStateType = 1`) + glow preset (`presetId = -1244494558`) + `lightFactor = 0`, `shadowFactor = 0`, `reflectance = 0`. Reserve additive blending for white/bright energy elements. Lit debris shader presets recolour sprites (e.g., white petals turn orange). `[confirmed in game]`
+
+## 8. Known Gaps
+
+- Vanilla armour record `2000` per-piece behaviour on custom builds; `MESH` item scale semantics; exact in-game meaning of `brightness = 0`. `[untested]`
+- Adding brand-new call IDs to moves via `.lmt` TIML edits. `[untested]`
+- Headless VFX previews lack game lighting/bloom and accurate `MESH` item scale. `[measured]`
+- Custom `.epvsp` sound chains for special Sword and Shield moves remain unverified in game. `[untested]`
+- Upstream note: `cece8258/mhwi-modding (MIT)` focuses on meshes, materials, and physics and marks `.efx` internals as unanalysed—use this skill for VFX work.

@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Blender & 3D working files
+*.blend
+*.blend1
+*.blend2
+*.fbx
+*.pmx
+*.pmd
+*.vrm
+*.vmd
+*.obj
+*.mtl
+
+# MHW game assets & mod binaries (keep repository text + scripts only)
+nativePC/
+*.mod3
+*.mrl3
+*.ctc
+*.ccl
+*.tex
+*.dds
+*.evhl
+*.evbd
+*.evam
+*.lmt
+*.efx
+*.epv
+*.am_dat
+*.gmd
+*.zip
+*.7z
+*.rar

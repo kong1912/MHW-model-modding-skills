@@ -1,0 +1,127 @@
+# MHW Model Modding Skills
+
+A portable, agent-ready collection of **9 structured AI skills** and **4 zero-dependency Python helper scripts** for **Monster Hunter: World / Iceborne** character, armor, physics, texture, face, and VFX modding.
+
+Built from verified reverse-engineering notes, binary format specifications, and in-game-tested character/armor workflows, this repository gives AI coding agents (Claude Code, Antigravity, Cursor, OpenAI Codex, and any Agent Skills-compatible client) reliable, evidence-tagged domain knowledge instead of guesswork.
+
+> **Text & scripts only:** This repository contains zero copyrighted game assets, zero third-party character models, and zero mod binaries. See [ATTRIBUTION.md](ATTRIBUTION.md) for full licensing and community tool credits.
+
+---
+
+## Skills Included (9)
+
+| Skill | Scope | Entry Point |
+|---|---|---|
+| **mhw-mod-workflow** | End-to-end modding loop: intake, diagnosis, single-change iteration, visual/physics verification, backup-before-install, and reporting | [skills/mhw-mod-workflow/SKILL.md](skills/mhw-mod-workflow/SKILL.md) |
+| **mhw-toolchain** | Blender headless (`blender -b`) execution, add-on setup, export flags, TexConv sRGB/mip rules, zip integrity, and preview limits | [skills/mhw-toolchain/SKILL.md](skills/mhw-toolchain/SKILL.md) |
+| **mhw-file-formats** | Verified binary layouts & byte offsets for `.mod3`, `.mrl3`, `.tex`, `.ctc`, `.ccl`, `.lmt`, `.efx`, `.evhl`, `armor.am_dat`, `.gmd`, and slot paths | [skills/mhw-file-formats/SKILL.md](skills/mhw-file-formats/SKILL.md) |
+| **mhw-physics** | `.ctc` chain & `.ccl` collider tuning: hybrid skirt weighting, backward-offset thigh capsules, zero-droop chest jiggle, hair chains, and PartPhysics IDs | [skills/mhw-physics/SKILL.md](skills/mhw-physics/SKILL.md) |
+| **mhw-faces** | HelmFace rigging, `pl_face.lmt` facial bone offsets, blink/jaw shape-key-to-bone mapping, sclera/eye fixes, and stylized/MMD face porting | [skills/mhw-faces/SKILL.md](skills/mhw-faces/SKILL.md) |
+| **mhw-textures-paint** | `.tex` / BC7 / BC1 formats, RMT roughness/metallic channels, `.mrl3` shading recipes, blocky-texture fixes, and 3D cel-shaded inverted-hull outlines | [skills/mhw-textures-paint/SKILL.md](skills/mhw-textures-paint/SKILL.md) |
+| **mhw-removable-outfits** | 5-piece armor slot budgeting, removable coats/accessories, phase-locked cross-piece physics sync, and multi-variant packaging checks | [skills/mhw-removable-outfits/SKILL.md](skills/mhw-removable-outfits/SKILL.md) |
+| **mhw-effects** | `.efx` and `.epv` weapon/aura VFX workflows through EFX Editor, TIML/ribbon rules, and safe non-destructive editing | [skills/mhw-effects/SKILL.md](skills/mhw-effects/SKILL.md) |
+| **mhw-troubleshooting** | Symptom-to-root-cause diagnostic table covering crashes, stiff/exploding cloth, outline desync, shrunken faces, vanilla bleed-through, and Blender traps | [skills/mhw-troubleshooting/SKILL.md](skills/mhw-troubleshooting/SKILL.md) |
+
+---
+
+## Quick-Start Installation
+
+Clone the repository once:
+
+```bash
+git clone https://github.com/kong1912/MHW-model-modding-skills.git
+```
+
+Then point your AI coding tool to the `skills/` directory:
+
+### Claude Code
+Copy (or symlink) the skill folders into either your project's `.claude/skills/` or your user-wide `~/.claude/skills/`:
+
+```bash
+# Project-local install (recommended inside your MHW modding workspace)
+mkdir -p .claude/skills
+cp -r MHW-model-modding-skills/skills/* .claude/skills/
+
+# Or global install for all projects
+mkdir -p ~/.claude/skills
+cp -r MHW-model-modding-skills/skills/* ~/.claude/skills/
+```
+
+### Antigravity
+Copy the skill folders into your workspace `.agents/skills/` (or global `~/.gemini/antigravity/skills/`):
+
+```bash
+# Workspace-local install
+mkdir -p .agents/skills
+cp -r MHW-model-modding-skills/skills/* .agents/skills/
+
+# Or global install
+mkdir -p ~/.gemini/antigravity/skills
+cp -r MHW-model-modding-skills/skills/* ~/.gemini/antigravity/skills/
+```
+
+### Cursor
+Copy the skill folders into `.cursor/skills/` in your modding workspace (or `~/.cursor/skills/` globally):
+
+```bash
+mkdir -p .cursor/skills
+cp -r MHW-model-modding-skills/skills/* .cursor/skills/
+```
+
+### OpenAI Codex
+Copy the skill folders into `.agents/skills/` inside your workspace or `~/.agents/skills/` globally:
+
+```bash
+mkdir -p ~/.agents/skills
+cp -r MHW-model-modding-skills/skills/* ~/.agents/skills/
+```
+
+---
+
+## Portable Helper Scripts
+
+All 4 scripts live in [scripts/](scripts/README.md) and require only Python 3 (zero third-party dependencies):
+
+| Script | Purpose |
+|---|---|
+| [scripts/armor_id_lookup.py](scripts/armor_id_lookup.py) | Search armor names <-> `plNNN_NNNN` folder IDs directly from unpacked `armor.am_dat` + `armor_eng.gmd` |
+| [scripts/slot_relocate.py](scripts/slot_relocate.py) | Relocate any HelmFace character mod `.zip` or `nativePC/` dir from `pl<SRC>` to `pl<DST>` with neutralized `.evhl` and full 5-piece `.ctc`/`.ccl` coverage |
+| [scripts/mod_verify.py](scripts/mod_verify.py) | Validate any MHW mod `.zip` or `nativePC/` dir (MOD3/MRL3/CTC/CCL/TEX/EVHL headers, exact lengths, texture paths, and cross-piece PartPhysics bone-ID collisions) |
+| [scripts/evhl_neutralize.py](scripts/evhl_neutralize.py) | Inspect or neutralize `.evhl` face scale (`0x0C` -> `(1, 1, 1)`) and visibility flag (`0x26` -> `1`) |
+
+See [scripts/README.md](scripts/README.md) for full command-line examples.
+
+---
+
+## Required External Tools
+
+These skills assume you have the standard MHW modding toolchain installed locally:
+
+| Tool | Role | Source |
+|---|---|---|
+| **Blender** (4.5 LTS / 5.x) | 3D mesh, rigging, headless scripting, and preview rendering | [blender.org](https://www.blender.org/) |
+| **MHW Model Editor** (Mod3 / MRL3 / CTC / CCL add-on) | Import/export `.mod3`, `.mrl3`, `.ctc`, and `.ccl` in Blender | [Nexus Mods / GitHub (AsteriskAmpersand & NSE)](https://github.com/AsteriskAmpersand/Mod3-MHW-Importer) |
+| **EFX Editor** | Import/export `.efx` and `.epv` VFX files in Blender | [Nexus Mods — MHW EFX Editor](https://www.nexusmods.com/monsterhunterworld/mods/8796) |
+| **MHW_FreeKinetics** | Import/export `.lmt` animations in Blender | [GitHub — MHW_FreeKinetics](https://github.com/AsteriskAmpersand/MHW-FreeKinetics) |
+| **TexConv** (DirectXTex) | Convert PNGs to BC7/BC1 DDS payloads for `.tex` packing (`-srgb` for albedo) | [GitHub — microsoft/DirectXTex](https://github.com/microsoft/DirectXTex) |
+| **WorldChunkTool** | Unpack vanilla `chunkG0.bin`..`chunkG63.bin` game archives into `<UNPACKED_CHUNKS>` | [GitHub — MHVuze/WorldChunkTool](https://github.com/MHVuze/WorldChunkTool) |
+| **Stracker's Loader** | Required runtime loader for custom MHW mods & plugins | [Nexus Mods — Stracker's Loader](https://www.nexusmods.com/monsterhunterworld/mods/1982) |
+| **HelmFace** | Enables custom anime/character heads with facial animation in the helm slot | [Nexus Mods — HelmFace (Dimcirui)](https://www.nexusmods.com/monsterhunterworld/mods/6695) |
+| **PartPhysics** | Enables independent `.ctc`/`.ccl` physics chains across armor pieces (IDs `0..511`) | [Nexus Mods — PartPhysics (Dimcirui)](https://www.nexusmods.com/monsterhunterworld/mods/6694) |
+
+---
+
+## Evidence-Tag Legend
+
+Every technical rule, offset, and tuning recipe across the skills carries an explicit provenance tag so you and your agent know how strongly a claim is verified:
+
+- **`[confirmed in game]`** — Observed working or failing directly inside Monster Hunter: World / Iceborne.
+- **`[measured]`** — Verified quantitatively by binary inspection, byte-diffing, Python parsing, or offline Blender/simulator renders.
+- **`[untested]`** — Derived from community documentation, another mod's files, or theory; verify in game before relying on it for a release.
+
+---
+
+## License & Attribution
+
+- Licensed under the **MIT License** — see [LICENSE](LICENSE).
+- Incorporates and builds upon selected reverse-engineering notes and techniques from [cece8258/mhwi-modding](https://github.com/cece8258/mhwi-modding) (MIT License) alongside community MHW modding tools. See [ATTRIBUTION.md](ATTRIBUTION.md) for full details and notices.
