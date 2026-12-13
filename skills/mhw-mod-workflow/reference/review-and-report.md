@@ -17,7 +17,7 @@ Run every applicable check on the **packaged zip** (not only the intermediate bu
 | Custom normals | Render with real stored split normals under raking side light; check `corner_normals` vs. `vertex_normals` for `> 90°` inward flips (`cece8258/mhwi-modding (MIT)`). | `[measured]` |
 | Alpha materials | Draw alpha-cut and overlay materials with alpha enabled so lace, lashes, and hair cards do not render as solid black blocks. | `[measured]` |
 | Face expressions | Check rest, full blink, half-blink, sleep, smile, angry, and Guild Card poses (see [mhw-faces](../../mhw-faces/SKILL.md)). | `[confirmed in game]` |
-| Cloth & hair physics | Judge cloth on settled frames, not frame 0; cross-check chain parameters against proven ranges in [mhw-physics](../../mhw-physics/SKILL.md). | `[measured]` |
+| Cloth & hair physics | Run [mhw-physics-preview](https://github.com/kong1912/mhw-physics-preview) (`pp_orphans.py` + `pp_sim.py --simple --fast` or dumped `--motions`); judge cloth on settled frames, not frame 0; cross-check chain parameters against proven ranges in [mhw-physics](../../mhw-physics/SKILL.md). | `[measured]` |
 | Paint & texture seams | Inspect 3D seam blends and mip chains; confirm zero flat-fill patches, tone jumps, or black alpha halos (see [mhw-textures-paint](../../mhw-textures-paint/SKILL.md)). | `[confirmed in game]` |
 
 ### Offline Preview Caveats

@@ -11,6 +11,8 @@ Always run Blender automation headlessly (`blender -b -P <script.py> -- <args>`)
 |---|---|
 | [`../../../scripts/mod_verify.py`](../../../scripts/mod_verify.py) | Zero-dependency validator for any `.zip` or unpacked `nativePC/` tree: verifies `.ctc` length (`80 + ch*80 + nd*112`), `.ccl` length (`16 + cnt*64`), `.mod3`/`.mrl3`/`.tex`/`.evhl` magics, cross-piece PartPhysics bone ID collisions (`node +72`), MRL3 texture resolution, and EVHL neutrality. |
 | [`../../../scripts/slot_relocate.py`](../../../scripts/slot_relocate.py) | Relocates a character mod between armor slots and writes embedded blank 80B `.ctc` / 16B `.ccl` files so vanilla slot physics never bleed onto custom pieces. |
+| [`mhw-physics-preview`](https://github.com/kong1912/mhw-physics-preview) (`pp_orphans.py`) | Offline orphan physics-bone checker: auto-detects any `plNNN_NNNN` slot(s) in a `.zip`, skips `helm` by default (HelmFace uses 300+ facial IDs; opt-in `--include-helm`), and exits non-zero on `--strict` if any weighted physics bone lacks a `.ctc` chain. |
+| [`mhw-physics-preview`](https://github.com/kong1912/mhw-physics-preview) (`pp_sim.py`, `pp_lmt_dump.py`) | Standalone offline `.ctc`/`.ccl` physics video previewer & per-chain report generator: auto-detects any `plNNN_NNNN` (`f_equip`/`m_equip`) slot, supports `--simple` (procedural motion fallback), `--fast` (60 fps sim / 30 fps lightweight video), and `--motions <motions.json>` (dumped from your own unpacked `.lmt` via `pp_lmt_dump.py`). |
 
 ### Blender Add-on Physics Operators
 - **[Modding Toolkit](../../mhw-toolchain/reference/addons/mhw-modding-toolkit.md):**
@@ -72,9 +74,9 @@ When building or patching `.ctc` chains in pure Python without Blender's CTC ope
 
 ---
 
-## 3. Offline Preview Simulators: Capabilities and Known Faults
+## 3. Offline Preview Simulators ([`mhw-physics-preview`](https://github.com/kong1912/mhw-physics-preview)): Capabilities and Known Faults
 
-Offline physics simulators (e.g., LBS + Verlet chain emulators driven by dumped `.lmt` animations) are useful for:
+The standalone [`mhw-physics-preview`](https://github.com/kong1912/mhw-physics-preview) suite (`pp_sim.py`, `pp_orphans.py`, `pp_lmt_dump.py`) runs an LBS + Verlet chain simulation directly on any armor `.zip` (auto-detecting any `plNNN_NNNN` slot; `--simple --fast` for quick procedural previews, or `--motions <motions.json>` dumped from your own unpacked `.lmt` via `pp_lmt_dump.py`) and is useful for:
 - A/B comparison of two builds on identical motion sequences (idle → walk → run → roll → settle).
 - Measuring rest/idle capsule contact and catching frozen vs free chains.
 - Highlight-rendering bone groups to confirm which chain drives which visual panel.

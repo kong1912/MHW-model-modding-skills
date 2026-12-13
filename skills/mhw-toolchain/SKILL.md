@@ -35,6 +35,7 @@ Related skills:
 | **TexConv** (Microsoft DirectXTex — [GitHub](https://github.com/microsoft/DirectXTex)) | PNG/TGA/DDS -> BC7/BC5/BC1 DDS payload encoding | Always pass `-srgb` with `*_SRGB` color formats; use pure-ASCII working paths (`cece8258/mhwi-modding (MIT)`). | `[confirmed in game]` |
 | **WorldChunkTool** (MHVuze — [GitHub](https://github.com/MHVuze/WorldChunkTool)) | Unpack vanilla `.bin` chunks into `<UNPACKED_CHUNKS>` | Required for vanilla `.evhl`/`.evbd`/`.evam`, `armor.am_dat`, `armor_eng.gmd`, and reference skeletons/animations. | `[measured]` |
 | **ffmpeg** | Extract gameplay frames for diagnosis; assemble preview clips | Use for frame-by-frame inspection of clipping, blinking, or cloth sway. | `[measured]` |
+| **mhw-physics-preview** ([GitHub](https://github.com/kong1912/mhw-physics-preview)) | Offline `.ctc`/`.ccl` cloth & hair physics video previewer (`pp_sim.py`), orphan physics-bone checker (`pp_orphans.py`), and `.lmt` motion dumper (`pp_lmt_dump.py`) | Pure Python + NumPy + ffmpeg; auto-detects any `plNNN_NNNN` slot, runs procedural (`--simple`) or dumped MHW hunter motions (`--motions`). See [preview limits](reference/preview-limits.md). | `[measured]` |
 | **Python 3** (`numpy`, `Pillow`) | Binary patching, texture baking, `.tex` assembly, zip verification | Portable scripts in [../../scripts/](../../scripts/README.md) use standard library only (zero third-party dependencies). | `[confirmed in game]` |
 
 ### In-Game Runtime Dependencies

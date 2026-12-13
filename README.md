@@ -113,6 +113,10 @@ These skills assume you have the standard MHW modding toolchain installed locall
 | **Standalone Face Driver (HelmFace)** (Dimcirui) | Enables custom anime/character heads with facial animation in the helm slot | [Nexus #9006](https://www.nexusmods.com/monsterhunterworld/mods/9006) |
 | **Physic Bones Limit Unlocker (PartPhysics)** (Dimcirui) | Enables independent `.ctc`/`.ccl` physics chains across armor pieces (IDs `0..511`) | [Nexus #9005](https://www.nexusmods.com/monsterhunterworld/mods/9005) |
 
+### Companion Tools
+
+- **[mhw-physics-preview](https://github.com/kong1912/mhw-physics-preview)** — Offline `.ctc`/`.ccl` cloth & hair physics previewer and orphan physics-bone checker (`pp_sim.py`, `pp_orphans.py`, `pp_lmt_dump.py`). Auto-detects any `plNNN_NNNN` armor slot in a mod `.zip`, runs with built-in procedural motion (`--simple`) or dumped `.lmt` clips (`--motions`), and renders front/side `.mp4` previews alongside per-chain metrics (see [preview-limits.md](skills/mhw-toolchain/reference/preview-limits.md)).
+
 ---
 
 ## Evidence-Tag Legend

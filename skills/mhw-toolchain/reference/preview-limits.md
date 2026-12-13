@@ -6,9 +6,14 @@ Evidence tags follow [../SKILL.md](../SKILL.md) (`[confirmed in game]`, `[measur
 
 ---
 
-## 1. Offline Physics Previewers (Position-Based Simulators)
+## 1. Offline Physics Previewers ([mhw-physics-preview](https://github.com/kong1912/mhw-physics-preview))
 
-A lightweight Python/NumPy position-based chain simulator driven by dumped vanilla hunter `.lmt` clips (idle, run loop, 180° turn, evade roll) is useful for **relative A/B comparisons** (old vs. new build), but differs from Capcom's in-game solver in critical ways:
+Companion repository **[mhw-physics-preview](https://github.com/kong1912/mhw-physics-preview)** provides a lightweight Python/NumPy + `ffmpeg` offline physics suite (`pp_sim.py`, `pp_orphans.py`, `pp_lmt_dump.py`):
+
+- **`pp_sim.py`**: Auto-detects any `plNNN_NNNN` (`f_equip`/`m_equip`) armor slot inside a mod `.zip` (override with `--slot`) and renders front/side preview video + per-chain `_report.txt`. Supports `--simple` (built-in procedural idle/run/turn/roll motion with zero game motion files required), `--fast` (60 fps physics with 30 fps lightweight video), and `--motions <path>` (real hunter clips dumped from your own unpacked `<UNPACKED_CHUNKS>/hm/common/mot/co00_00/co00_00.lmt` via **`pp_lmt_dump.py`** in Blender + MHW-FreeKinetics) `[measured]`.
+- **`pp_orphans.py`**: Scans any armor slot zip to catch weighted physics bones (`id >= 300`) missing from their piece's `.ctc` (skips `helm` by default for HelmFace rigs) `[measured]`.
+
+Use `pp_sim.py` for **relative A/B comparisons** (old vs. new build) — it is a position-based chain approximation and differs from Capcom's in-game solver in critical ways:
 
 | Blind Spot / Limitation | Effect on Results | Mitigation | Tag |
 |---|---|---|---|
