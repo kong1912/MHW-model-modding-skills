@@ -4,12 +4,21 @@ Always run Blender automation headlessly (`blender -b -P <script.py> -- <args>`)
 
 ---
 
-## 1. Portable Repository Validators
+## 1. Portable Repository Validators and Blender Add-ons
 
+### Portable CLI Validators
 | Tool | Purpose |
 |---|---|
 | [`../../../scripts/mod_verify.py`](../../../scripts/mod_verify.py) | Zero-dependency validator for any `.zip` or unpacked `nativePC/` tree: verifies `.ctc` length (`80 + ch*80 + nd*112`), `.ccl` length (`16 + cnt*64`), `.mod3`/`.mrl3`/`.tex`/`.evhl` magics, cross-piece PartPhysics bone ID collisions (`node +72`), MRL3 texture resolution, and EVHL neutrality. |
 | [`../../../scripts/slot_relocate.py`](../../../scripts/slot_relocate.py) | Relocates a character mod between armor slots and writes embedded blank 80B `.ctc` / 16B `.ccl` files so vanilla slot physics never bleed onto custom pieces. |
+
+### Blender Add-on Physics Operators
+- **[Modding Toolkit](../../mhw-toolchain/reference/addons/mhw-modding-toolkit.md):**
+  - `bpy.ops.mhwi.split_physics_bones('EXEC_DEFAULT', target='BODY'|'PART')` — splits weight-coupled physics subtrees across `body`/`arm`/`wst`/`leg` using `core/mhwi_physics_budget.py` (enforcing `150–199` active vanilla slots on non-chest pieces vs `300–511` when `mhwi_physics_unlocked` PartPhysics is enabled) with collision-free two-pass `MhBone_NNN` renumbering.
+  - `bpy.ops.mhwi.auto_create_chains('EXEC_DEFAULT', has_no_markers=False, auto_refresh=True, auto_create_collection=True, collection_name=..., straighten_orientation=False)` — runs in **Pose Mode** from `chain_role="head"` pose-bone markers and uses `core/fork_resolver.py` to split forked bone trees into linear CTC chains (requires MHW Model Editor).
+- **[MHW Model Editor](../../mhw-toolchain/reference/addons/mhw-model-editor.md):**
+  - CTC editing & export: `mhw_ctc.create_chain_from_bone`, `mhw_ctc.align_frames`, `mhw_ctc.apply_angle_limit_ramp`, `mhw_ctc.set_collision_flags` / `set_chain_flags`, single-property copy/paste ops, chain presets, and `mhw_ctc.export_mhw_ctc(filepath=..., exportCCL=False)` after setting `scene.mhw_ctc_toolpanel.exportCTCCollection`. Remember `Gravity` and `LimitForce` are multiplied by **100** on export, while `BoneColRadius` is already in **cm** (`×1`), and always set `preferences.showConsole = False` in `blender -b`.
+  - CCL editing & export: `mhw_ccl.create_collision_from_bone` (1 selected pose bone = sphere, 2 = capsule), `mhw_ccl.create_full_body_collisions` (imports bundled `full_body.ccl`), and `mhw_ccl.export_mhw_ccl`.
 
 ---
 

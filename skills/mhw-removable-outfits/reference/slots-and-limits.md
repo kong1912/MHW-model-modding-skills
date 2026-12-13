@@ -60,7 +60,7 @@ In gameplay, keep the character's `helm` and `body` equipped, and equip the Invi
 |---|---|---|
 | Bones per `.mod3` piece | **255** (1-byte bone slot; PartPhysics does not lift this) | `[measured]` |
 | Vertices per piece (standard 16-bit index / binary cutter) | **65,535** | `[measured]` |
-| Physics bone IDs (`BoneFunctionID`) | `<= 511`; unique inside each piece; disjoint per piece recommended | `[confirmed in game]` |
+| Physics bone IDs (`BoneFunctionID`) | `<= 511`; unique inside each piece; disjoint per piece recommended (vanilla non-chest active physics `150–199`; PartPhysics `300–511` via `mhwi.split_physics_bones` — see [Modding Toolkit](../../mhw-toolchain/reference/addons/mhw-modding-toolkit.md)) | `[confirmed in game]` |
 | Cross-piece ID matching (chainless bone) | Part bone with NO `.ctc` follows `body` bone of the same ID via PartPhysics | `[confirmed in game]` |
 | Removable groups per armor slot | **Max 3** (`arm`, `wst`, `leg`) | Design / slot limit |
 | `.mod3` binary repack | Cannot mix vertex formats within one submesh; preserve format stride | `[measured]` |
@@ -84,3 +84,4 @@ When shipping multiple pre-baked toggles (e.g., with/without underwear, stocking
 - Name output zips explicitly by active feature dimensions rather than opaque version numbers `[measured]`.
 - **Clean up dependent legacy objects:** When toggling a feature off (e.g., `nooutline`), explicitly remove any leftover dependent objects (like pre-existing outline shells referencing a skipped material) so you never export a mesh pointing to a missing material `[measured]`.
 - **Use a fixed per-chain bone ID dictionary** (e.g., `CHAIN_FNS = {"Tail": [300..304], ...}`) instead of sequential auto-numbering so toggling one chain off never shifts the bone IDs of unrelated chains `[measured]`.
+- **Blender add-on helpers:** Use [Modding Toolkit](../../mhw-toolchain/reference/addons/mhw-modding-toolkit.md) (`mhwi.split_physics_bones`, `mhwi.set_mesh_display_condition`) and [MHW Model Editor](../../mhw-toolchain/reference/addons/mhw-model-editor.md) (`exportMod3Collection` / `exportCTCCollection`, sub-collection `visibleOnly=True` exports) when generating multi-piece or multi-variant builds directly in Blender.

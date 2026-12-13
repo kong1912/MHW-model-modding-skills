@@ -17,6 +17,7 @@ Reference files:
 - [`reference/tools.md`](reference/tools.md) — portable validators ([`mod_verify.py`](../../scripts/mod_verify.py)), algorithmic recipes, upstream `cece8258/mhwi-modding (MIT)` patterns, and preview sim caveats.
 
 Related skills: `mhw-mod-workflow`, `mhw-file-formats`, `mhw-troubleshooting`, `mhw-removable-outfits`, `mhw-toolchain`.
+Blender add-on guides: [MHW Model Editor](../mhw-toolchain/reference/addons/mhw-model-editor.md) · [Modding Toolkit](../mhw-toolchain/reference/addons/mhw-modding-toolkit.md).
 
 ---
 
@@ -24,7 +25,7 @@ Related skills: `mhw-mod-workflow`, `mhw-file-formats`, `mhw-troubleshooting`, `
 
 | Term | Also called | Binary `.ctc` field | Effect / Notes |
 |---|---|---|---|
-| gravity | `g` | chain `+32..+40` (`vec3`, `y` used) | `-980` = full earth weight (cm/s²); `0` = holds rest shape (zero droop). **Warning:** MHW Model Editor multiplies Blender `Gravity` by **100** on export (Blender `-3.0` → binary `-300.0`) `[measured]`. |
+| gravity | `g` | chain `+32..+40` (`vec3`, `y` used) | `-980` = full earth weight (cm/s²); `0` = holds rest shape (zero droop). **Warning:** [MHW Model Editor](../mhw-toolchain/reference/addons/mhw-model-editor.md) multiplies Blender `Gravity` and `LimitForce` by **100** on export (Blender `-3.0` → binary `-300.0`), whereas node `BoneColRadius` is already in **cm** (`×1`) `[measured]`. |
 | damping | drag, `d` | chain `+48` (`f32`) | How quickly swing decays; vanilla `0.08–0.20`, anime mods `0.14–0.65`. |
 | follow | `TransForce`, `f` | chain `+52` (`f32`) | Carry-along with parent motion; `0.0` = full inertia/bounce; negative lags/pushes opposite. |
 | pull-back | spring, return, `p` | chain `+56` (`f32`) | Spring return toward rest pose; `>= 0.20` already feels stiff on long cloth/hair. |
@@ -40,7 +41,7 @@ Related skills: `mhw-mod-workflow`, `mhw-file-formats`, `mhw-troubleshooting`, `
 
 ## 2. Hard Rules (Violations Break In-Game)
 
-1. **PartPhysics ID ranges:** With `nativePC/plugins/MHWI-PartPhysics.dll`, non-chest pieces (`arm` / `wst` / `leg` / `helm`) run their own `.ctc` on physics IDs **201–244** and **256–511** `[untested: plugin README]`. Without it, only IDs 150–200 simulate on non-chest pieces. The `body` (chest) piece always uses the game's native solver.
+1. **PartPhysics ID ranges:** With `nativePC/plugins/MHWI-PartPhysics.dll` (enable `mhwi_physics_unlocked` in [Modding Toolkit](../mhw-toolchain/reference/addons/mhw-modding-toolkit.md)), non-chest pieces (`arm` / `wst` / `leg`) run their own `.ctc` on physics IDs **201–244** and **256–511** (typically allocated in `300–511`) `[confirmed in game]`. Without it, `arm`/`wst`/`leg` execute live physics **only on `150–199`** (`50` non-tail slots; `200` is non-physics — see `mhwi_physics_budget.py` in [Modding Toolkit](../mhw-toolchain/reference/addons/mhw-modding-toolkit.md)) `[measured]`. The `body` (chest) piece always uses the game's native solver.
 2. **Hard limits:** Physics bone IDs `<= 511`; maximum **255 bones** per `.mod3` (1-byte bone slot; PartPhysics does not raise this) `[measured]`. IDs `0–149` and `245–255` belong to the standard hunter skeleton.
 3. **Unique piece IDs & chainless-bone following:** A non-chest bone that is NOT in its piece's `.ctc` follows the `body` bone with the same ID `[confirmed in game]`. Never let a locked or orphaned non-chest bone share an ID with a `body` physics chain, or it will snap to that body chain (e.g., hair sticking to an arm) `[confirmed in game]`. Best practice: allocate disjoint physics ID ranges per piece (e.g., `body: 300+`, `arm: 350+`, `wst: 380+`, `leg: 460+`).
 4. **Never delete a chain from `arm`/`leg`/`wst` `.ctc` to stiffen a part:** Its vertices keep weights to those bones without a driver, creating a flat stretched sheet beside the character `[confirmed in game]`. Instead, move the mesh weights to the rigid parent bone (e.g., `MhBone_004` head) while keeping the chain bones as unweighted CTC nodes, or lock via tiny angle limits.
@@ -54,6 +55,10 @@ Related skills: `mhw-mod-workflow`, `mhw-file-formats`, `mhw-troubleshooting`, `
 ---
 
 ## 3. Workflow for a Physics Task
+
+**Key Blender add-on operators (see [`reference/tools.md`](reference/tools.md) for full headless usage):**
+- **[Modding Toolkit](../mhw-toolchain/reference/addons/mhw-modding-toolkit.md):** `bpy.ops.mhwi.split_physics_bones('EXEC_DEFAULT', ...)` (enforces `core/mhwi_physics_budget.py` `150–199` vanilla vs `300–511` PartPhysics bone budgets and two-pass renumbering) and `bpy.ops.mhwi.auto_create_chains('EXEC_DEFAULT', ...)` (Pose Mode; uses `chain_role="head"` markers and `core/fork_resolver.py` to split branching trees into linear CTC chains).
+- **[MHW Model Editor](../mhw-toolchain/reference/addons/mhw-model-editor.md):** `mhw_ctc.create_chain_from_bone`, `mhw_ctc.align_frames`, `mhw_ctc.apply_angle_limit_ramp`, single-property copy ops, chain presets, `mhw_ccl.create_collision_from_bone` (1 bone = sphere, 2 bones = capsule), and `mhw_ccl.create_full_body_collisions` (imports bundled `full_body.ccl`).
 
 1. **Check active plugins & slot context:** Confirm whether `MHWI-PartPhysics.dll` and `HelmFace` are active and check for conflicting mods on the same slot.
 2. **Identify the exact chain(s):** Highlight-render candidate vertex groups before editing — visual descriptions ("side hair", "front sash") frequently map to unexpected chains `[confirmed in game]`.

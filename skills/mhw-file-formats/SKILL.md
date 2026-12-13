@@ -87,13 +87,14 @@ Portable CLI validators & utilities:
 
 ---
 
-## 5. Detailed Format References
+## 5. Detailed Format & Add-on References
 
 - [reference/mod3.md](reference/mod3.md) — Header, bone block, 512 B remap, per-piece bone spaces, meshes, vertex blocks, weights, shadow flags, empty-piece placeholders.
 - [reference/mrl3-tex.md](reference/mrl3-tex.md) — MRL3 materials, resource bindings, PL CB fields, flags, live-slot pruning; TEX header, format enum, sRGB lockstep, mip rules.
 - [reference/ctc-ccl.md](reference/ctc-ccl.md) — CTC header/chain/node layouts, rest-frame matrix math, blank CTC/CCL files, CCL capsule records.
 - [reference/anim-fx-vis.md](reference/anim-fx-vis.md) — `.lmt`, `.efx`, `.epv3`, `.evwp`, `.evhl`/`.evbd`/`.evam` neutralization, `armor.am_dat`, and `armor_eng.gmd`.
 - [reference/slots.md](reference/slots.md) — Armor slot folders, `plNNN_MMMM` lookup, HelmFace layout, PartPhysics bone ID spaces, slot relocation, isolated texture paths.
+- Blender add-on I/O guides: [MHW Model Editor](../mhw-toolchain/reference/addons/mhw-model-editor.md) (`.mod3`/`.mrl3`/`.ctc`/`.ccl`/`.tex`), [Modding Toolkit](../mhw-toolchain/reference/addons/mhw-modding-toolkit.md) (MHWI batch/MRL3/physics tools), [MHW EFX Editor](../mhw-toolchain/reference/addons/mhw-efx-editor.md) (`.efx`/`.epv3`/`.uvs`), [MHW Anim Tools](../mhw-toolchain/reference/addons/mhw-anim-tools.md) (Blender 4.5 `.lmt`/`.timl`), and [MHW-FreeKinetics](../mhw-toolchain/reference/addons/mhw-freekinetics.md) (Blender 4.3–4.4 `.lmt`/`.timl`/MMD).
 
 ---
 

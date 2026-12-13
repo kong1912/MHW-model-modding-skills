@@ -22,6 +22,7 @@ Portable helper scripts:
 - [`../../scripts/mod_verify.py`](../../scripts/mod_verify.py) — validate binary headers, CTC/CCL lengths, cross-piece bone IDs, MRL3 textures, and EVHL neutrality.
 
 Related skills: `mhw-mod-workflow`, `mhw-physics`, `mhw-faces`, `mhw-file-formats`, `mhw-textures-paint`, `mhw-troubleshooting`.
+Blender add-on guides: [Modding Toolkit](../mhw-toolchain/reference/addons/mhw-modding-toolkit.md) · [MHW Model Editor](../mhw-toolchain/reference/addons/mhw-model-editor.md).
 
 ---
 
@@ -52,6 +53,8 @@ Related skills: `mhw-mod-workflow`, `mhw-physics`, `mhw-faces`, `mhw-file-format
 1. **Two valid build paths:**
    - **Direct binary `.mod3` split** (from a proven full-outfit `.zip`): cut triangles directly without Blender re-export, preserving exact raw vertex/normal/tangent bytes and verifying every triangle and vertex lands in exactly one piece with identical weights `[measured]`.
    - **Clean per-piece Blender build** (from source `.fbx`/`.pmx`/`.blend`): classify faces into `body`/`arm`/`wst`/`leg`/`helm`, build each piece's MHW armature with disjoint physics bone IDs, and export each piece cleanly with its own `.ctc` and `.ccl` `[confirmed in game]`.
+     - **[Modding Toolkit](../mhw-toolchain/reference/addons/mhw-modding-toolkit.md):** use `bpy.ops.mhwi.split_physics_bones('EXEC_DEFAULT', target='BODY'|'PART')` to split weight-coupled physics subtrees across pieces with `core/mhwi_physics_budget.py` budgeting (`150–199` vanilla vs `300–511` PartPhysics `mhwi_physics_unlocked`), and `bpy.ops.mhwi.set_mesh_display_condition('EXEC_DEFAULT', ...)` to set `Group_<g>_Sub_<n>__<mat>` visibility conditions.
+     - **[MHW Model Editor](../mhw-toolchain/reference/addons/mhw-model-editor.md):** set `scene.mhw_mod3_toolpanel.exportMod3Collection` and `scene.mhw_ctc_toolpanel.exportCTCCollection` per piece before calling `mhw_mod3.export_mhw_mod3` / `mhw_ctc.export_mhw_ctc` (with `preferences.showConsole = False` in headless runs).
 2. **Physics chain ownership rules (three proven patterns):**
    - **Exclusive chain:** A chain used *only* by a removable part moves into that piece (`arm`/`wst`/`leg`) along with a copy of the `.ccl` collision shapes it needs `[confirmed in game]`.
    - **Shared chain (chainless follow):** A chain used by both `body` and a removable part stays in `body`. The removable piece keeps those bone IDs in its `.mod3` with **NO `.ctc`** for those bones — `PartPhysics` automatically drives them to follow the `body` bones of the same ID `[confirmed in game]`.

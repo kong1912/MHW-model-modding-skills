@@ -19,6 +19,12 @@ All layouts are `[measured]` unless tagged otherwise. Use [armor_id_lookup.py](.
 - Compressed tracks can be scaled cleanly by adjusting only their `bounds` vectors; constant tracks scale via their `+24` reference value `[measured]`.
 - Weapon VFX call events live in `TIML` `nTimelineParam::EffectParameter1` (`KeyFrameNN` = frame, `WorkNoNN` = EPV call ID) `[measured]`.
 
+### Recommended `.lmt` / `.timl` Blender Add-ons
+
+Two distinct Blender add-ons handle `.lmt` / `.timl` editing depending on Blender version and workflow:
+- **MHW Anim Tools** (`wowo-dot/mhw-anim-tools`, **Blender 4.5 LTS**, MIT — see [addon guide](../../mhw-toolchain/reference/addons/mhw-anim-tools.md)): clean-room `core/` + Blender UI (`mhw_anim_tools.inspect_lmt`, `import_selected_lmt_action`, `analyze_export_action`, `export_source_lmt`) with **source-backed full-LMT merge export** (SHA256 source-identity guard) and a Graph Editor `TIML Workspace` `[measured]`.
+- **MHW-FreeKinetics** (`Dimcirui/MHW-FreeKinetics`, **Blender 4.3 LTS / 4.4** — not Blender 5.0+ — see [addon guide](../../mhw-toolchain/reference/addons/mhw-freekinetics.md)): `FreeHKNodeTree` workflow (`freehk.import_lmt`, `freehk.export_selected_to_file`), MMD-to-MHW retargeting (`freehk.redefine_rest_pose`, `freehk.apply_bmap`, `freehk.rig_transfer`), IK baking (`freehk.recalculate_ik_bones` for `247–254`), and zero-`bpy` `struct/`/`common/` parsers `[confirmed in game]`.
+
 ### Gameplay Face Animation (`nativePC/pl/common/face_mot/pl_face.lmt`)
 
 | Item | Value | Tag |
@@ -33,11 +39,11 @@ Full facial rigging details: [mhw-faces](../../mhw-faces/SKILL.md).
 
 ## 2. `.efx` (Visual Effects)
 
-**Rule:** Edit `.efx` files **only** through the Blender **EFX Editor** add-on (headlessly via Python), never by raw byte patching. See [mhw-effects](../../mhw-effects/SKILL.md).
+**Rule:** Edit `.efx` files **only** through **MHW EFX Editor** (`Dimcirui/MHW-EFX-Editor` — see [addon guide](../../mhw-toolchain/reference/addons/mhw-efx-editor.md) and [mhw-effects](../../mhw-effects/SKILL.md)), via `bpy.ops.efx.import_efx` / `bpy.ops.efx.export_efx` (or its pure-Python `efx_format` / `efx_format.uvs` libraries), never by raw byte patching.
 
 | Fact | Tag |
 |---|---|
-| Only entries listed in the Direct Trigger (EOF / play) list spawn in game; newly added entries must be registered there. | `[confirmed in game]` |
+| Only entries listed in the Direct Trigger (EOF / play) list spawn in game; newly added entries must be toggled on (`bpy.ops.efx.eof_toggle_entry`). | `[confirmed in game]` |
 | `EXTERN` color tables inside an `.efx` override `MESH` entry colors. | `[confirmed in game]` |
 | `MESH` entries reference a `.mod3` (`mod3Path`); textures resolve via the `.uvs` (`UVSEQUENCE`) first string or `MATERIAL` slot. | `[measured]` |
 | Always export with `recalc_timl_length=False` and `auto_sort_attributes=False` (defaults rewrite TIML lengths and reorder blocks). | `[measured]` |
@@ -47,7 +53,7 @@ Full facial rigging details: [mhw-faces](../../mhw-faces/SKILL.md).
 
 ## 3. `.epv3` (Effect Call Tables)
 
-Pure-Python `epv_format` (bundled with EFX Editor) roundtrips `.epv3` byte-identically `[measured]`:
+Edit via **MHW EFX Editor** (`bpy.ops.epv.import_epv` / `bpy.ops.epv.export_epv`) or its zero-`bpy` `epv_format` library (`EPVFile.parse` / `.serialize` roundtrips `.epv3` byte-identically — see [addon guide](../../mhw-toolchain/reference/addons/mhw-efx-editor.md)) `[measured]`:
 - Hierarchy: `groups -> records`. Each record holds record ID, attachment bone ID (`-1` = world/static), position, rotation, up to 4 `.efx` paths, and EPV color slots (`slot`, `color`, `saturation`).
 - **EPV color slots `1`–`8`** (`0` = disabled) override `.efx` colors on blocks referencing that slot and require non-zero saturation — check these first when an `.efx` recolor fails to appear `[confirmed in game]`.
 - **Armor continuous VFX:** `nativePC/pl/f_equip/plNNN_MMMM/body/epv/f_bodyNNN.epv3` loops while the body armor is worn `[confirmed in game]`.

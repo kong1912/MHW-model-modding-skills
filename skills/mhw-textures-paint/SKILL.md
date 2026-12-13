@@ -14,6 +14,7 @@ Detailed references:
 - [reference/texture-cases.md](reference/texture-cases.md) — diagnostic case history (symptom -> real cause -> verified fix)
 
 Related skills: [mhw-faces](../mhw-faces/SKILL.md) (eye/lash textures, blush, sclera), [mhw-file-formats](../mhw-file-formats/SKILL.md) (`.tex`/`.mrl3` binary layouts), [mhw-effects](../mhw-effects/SKILL.md) (EFX textures), [mhw-physics](../mhw-physics/SKILL.md) (outline + hybrid-skirt lockstep), [mhw-toolchain](../mhw-toolchain/SKILL.md) (TexConv & Blender headless), [mhw-troubleshooting](../mhw-troubleshooting/SKILL.md), [mhw-mod-workflow](../mhw-mod-workflow/SKILL.md).
+Blender add-on guides: [Modding Toolkit](../mhw-toolchain/reference/addons/mhw-modding-toolkit.md) (`mhwi.mrl3_gen_process`, `mhwi.mrl3_tex_process`, `mrl3_coef_rules`, `mhw.create_outline`, `mhw.cylindrical_face_normals`, `mtk.convert_to_packed_shader`), [MHW Model Editor](../mhw-toolchain/reference/addons/mhw-model-editor.md) (MRL3 live shader linking, presets, `mhw_mrl3.replace_string`, bundled `default_tex/` & hash/property dicts).
 
 ## 1. `.tex` Formats, Header Invariants, and Conversion
 
@@ -53,6 +54,9 @@ Related skills: [mhw-faces](../mhw-faces/SKILL.md) (eye/lash textures, blush, sc
   - `Effective Emissive = fEmissiveMapFactor × UV_covered_mean` (and check overexposure share where `pixel * EmiF >= 1.0`).
   - **Pair coefficients with texture brightness**: Never copy `.mrl3` CB factors from another mod without checking its texture scale, and never lower CB factors to "compensate" for a wrong format-30/31 sRGB flag — fix the format flag first.
 - **Material Name Hash `[measured]`**: `crc32(name.encode("ascii")) ^ 0xFFFFFFFF` (verified 2738/2738, credit `cece8258/mhwi-modding (MIT)`).
+- **Blender Add-on Material & Texture Workflows**:
+  - **Modding Toolkit** ([mhw-modding-toolkit.md](../mhw-toolchain/reference/addons/mhw-modding-toolkit.md)): `mhwi.mrl3_generator_dialog` / `mhwi.mrl3_gen_process` generates `.mrl3` + `.tex` with `use_toon` (emissive = albedo) and automatic `mrl3_coef_rules` transparency fixup on `PL_Mt`/`Npc_Mt` (`surfaceCoef=(1, 17)`, `alphaCoef=(128, 112, 5, 0)`); `mhwi.mrl3_tex_processor_dialog` / `mhwi.mrl3_tex_process` composites PBR maps while forcing **`NormalMap.B = 0`** (in MHWI `PL_Mt`, `NormalMap.B` drives the EFX rim/emissive mask, NOT normal Z — non-zero B causes unintended EFX glow); also provides `mtk.add_packed_shader` / `mtk.convert_to_packed_shader`, `mhw.cylindrical_face_normals`, `mhw.reset_face_normals`, and `mhw.create_outline`.
+  - **MHW Model Editor** ([mhw-model-editor.md](../mhw-toolchain/reference/addons/mhw-model-editor.md)): provides `.mrl3` live shader linking (`linkedMaterial`), JSON material presets (`mhw_mrl3.add_preset_material`, `mhw_mrl3.save_selected_as_preset`), batch texture path editing (`mhw_mrl3.replace_string`), bundled fallback `Assets/default_tex/` textures, and bundled lookup dicts (`master_material_dict.json`, `property_dict.json`, `block_format_dict.json`, `various_hash_dict.json`). Note: avoid `mhw_tex.*` operators in `blender -b` (use standalone `TexConv` + pure-Python `.tex` writer instead).
 
 ## 3. 3D Cel-Shaded / Anime Inverted-Hull Outlines (Summary)
 

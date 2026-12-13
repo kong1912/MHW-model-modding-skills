@@ -64,18 +64,21 @@ Related skills:
 ## 3. Build in Isolation (One Change Per Test)
 
 1. **Never build directly inside `<MHW_DIR>` or `<MODS_CACHE>`.** Work in a dedicated `<WORKSPACE>/<project>/` directory, keeping original donor/source assets read-only.
-2. **One logical change per test build.** Keep variables isolated so any improvement or regression in-game maps unambiguously to one change.
-3. **Byte-diff and validation guards.** After every rebuild:
+2. **Use the standard Blender add-ons for rig setup and I/O.**
+   - **Modding Toolkit** ([addon guide](../mhw-toolchain/reference/addons/mhw-modding-toolkit.md)): run `bpy.ops.mhwi.preprocess_model(male=False)` on MMD/VRChat sources to convert A-pose -> T-pose, import the bundled 86-bone `f_mesh.mod3` (preserving `MhBone_247..254` IK bones), scale/snap, and ground to MHW pelvis origin (`SOLE_OFFSET_Z = 1.0468 m`); use `mhwi.batch_import` / `mhwi.batch_export` and `modder.pre_export_check` for multi-piece armor sets `[confirmed in game]`.
+   - **MHW Model Editor** ([addon guide](../mhw-toolchain/reference/addons/mhw-model-editor.md)): import/export `.mod3`, `.mrl3`, `.ctc`, and `.ccl` (`mhw_mod3.import_mhw_mod3` / `export_mhw_mod3`, `mhw_mrl3.*`, `mhw_ctc.*`, `mhw_ccl.*`), and run `mhw_mod3.delete_loose_geometry`, `mhw_mod3.remove_empty_vertex_groups`, and `mhw_mod3.limit_total_normalize` before exporting `[confirmed in game]`.
+3. **One logical change per test build.** Keep variables isolated so any improvement or regression in-game maps unambiguously to one change.
+4. **Byte-diff and validation guards.** After every rebuild:
    - Diff every file inside the output zip against the previous working build and verify only intended files changed.
    - Run [mod_verify.py](../../scripts/mod_verify.py) to validate MOD3/MRL3/CTC/CCL/TEX/EVHL headers, length self-checks, cross-piece PartPhysics bone ID uniqueness, MRL3 texture path resolution, and `.evhl` neutralization `[measured]`.
    - Re-read the written zip and compare per-entry MD5/CRC32 hashes against the build outputs `[measured]`.
-4. **Mandatory four-point mesh safety guard for any `.mod3` edit** `[confirmed in game]`:
+5. **Mandatory four-point mesh safety guard for any `.mod3` edit** `[confirmed in game]`:
    1. Compare vertex counts, byte sizes, and modified byte ranges across every piece against the prior build.
    2. Verify only planned files and vertices changed (e.g., weight edits touch only weight/bone-index bytes on allowed vertices; never match bones by numeric ID across different pieces because bone IDs repeat per piece).
    3. Run a same-skeleton pose sanity check confirming `0.0 cm` unintended drift outside the edited region.
    4. Render whole-body idle + posed views (front/side/back) plus close-ups of every modified area with nothing hidden.
-5. **Keep `.mod3` physics bones and `.ctc` rest frames synchronized.** Moving chained physics bone positions in a `.mod3` without recomputing the matching `.ctc` node rest-frame matrices causes the in-game solver to snap joints back and tear cloth `[confirmed in game]`. Either edit vertices only, or update bone positions and `.ctc` node matrices together.
-6. **Make patch pipelines idempotent.** Always recompute in-place binary patches from immutable `.bak` originals (and exclude `.bak*` files during zip packaging) so repeated runs never double-apply offsets or overwrite prior fixes (also in `cece8258/mhwi-modding (MIT)` `[measured]`).
+6. **Keep `.mod3` physics bones and `.ctc` rest frames synchronized.** Moving chained physics bone positions in a `.mod3` without recomputing the matching `.ctc` node rest-frame matrices causes the in-game solver to snap joints back and tear cloth `[confirmed in game]`. Either edit vertices only, or update bone positions and `.ctc` node matrices together.
+7. **Make patch pipelines idempotent.** Always recompute in-place binary patches from immutable `.bak` originals (and exclude `.bak*` files during zip packaging) so repeated runs never double-apply offsets or overwrite prior fixes (also in `cece8258/mhwi-modding (MIT)` `[measured]`).
 
 ---
 

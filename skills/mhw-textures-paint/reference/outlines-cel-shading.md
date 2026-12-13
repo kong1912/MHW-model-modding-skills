@@ -2,6 +2,7 @@
 
 Complete verified guide for building crisp, crack-free, physics-locked 3D anime/cel-shaded outlines in Monster Hunter World: Iceborne.
 Combines the tinted dark-ink stylized pipeline `[confirmed in game]` and the flat-black dead-slot shell approach from `cece8258/mhwi-modding (MIT)` (`O1`, `O2`, `mhwi-mod-anatomy §4.8`) `[confirmed in game]`.
+Related add-on references: [Modding Toolkit](../../mhw-toolchain/reference/addons/mhw-modding-toolkit.md) (`mhw.create_outline`, `mhw.reset_face_normals`, `mhw.cylindrical_face_normals`, `mhwi.mrl3_gen_process`) and [MHW Model Editor](../../mhw-toolchain/reference/addons/mhw-model-editor.md) (`mhw_mod3.bake_normal_to_vertex_color`, `mhw_mrl3.add_preset_material` / `replace_string`, bundled `default_tex/` & hash/property dicts).
 
 ## 1. How Inverted-Hull Outlines Work in MHW
 
@@ -97,6 +98,8 @@ When patching an existing `.mrl3` in place without rebuilding the material table
 - An outline shell MUST share the **exact same vertex weights** as its parent mesh — including all bone remapping, 4-bone limit/normalization, physics chain weights, and **hybrid skirt weight blending** (e.g., upper-hip guard `0.48` tapering to `0.25` front/side hem and `0.05` back hem — see [mhw-physics](../../mhw-physics/SKILL.md)).
 - Generate outline shells **before** running bone remapping and hybrid skirt blending, then run the exact same pipeline loop over both main meshes and outline shells in each piece (`body`, `arm`, `wst`, `leg`, `helm`) `[confirmed in game]`.
 - Skipping hybrid skirt blending or physics bone remapping on an outline mesh causes the dark hull to visibly detach and float off skirts, ribbons, or hair during rolls and sprints `[confirmed in game]`.
+
+- **Blender Add-on Shortcuts**: For quick prototyping or normal prep, **Modding Toolkit** offers `bpy.ops.mhw.create_outline(thickness=0.001)` and `mhw.reset_face_normals` (seam welding) ([mhw-modding-toolkit.md](../../mhw-toolchain/reference/addons/mhw-modding-toolkit.md)), while **MHW Model Editor** provides `mhw_mod3.bake_normal_to_vertex_color`, JSON presets (`mhw_mrl3.add_preset_material`, `mhw_mrl3.replace_string`), bundled `Assets/default_tex/null_*` textures, and the `master_material_dict.json` / `property_dict.json` / `various_hash_dict.json` dicts needed by dead-slot `.mrl3` patchers ([mhw-model-editor.md](../../mhw-toolchain/reference/addons/mhw-model-editor.md)). Always verify `mat.use_backface_culling` explicitly in preview scripts because MHW Model Editor V0.12 ignores the `useBackfaceCulling` import flag (`blender_mod3_mrl3.py:351`).
 
 ## 8. Pre-Ship Outline Checklist
 

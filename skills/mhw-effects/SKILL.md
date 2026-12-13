@@ -12,6 +12,8 @@ Related skills: `mhw-mod-workflow` (backup, review, install, report), `mhw-toolc
 Reference files:
 - [reference/rules-and-values.md](reference/rules-and-values.md): field values, recipes, size targets, units, and self-lit shader scans.
 - [reference/lessons.md](reference/lessons.md): symptom -> cause table, rejected guesses, and weapon/armour class notes.
+- [MHW EFX Editor](../mhw-toolchain/reference/addons/mhw-efx-editor.md): exact `efx.*` / `epv.*` / `uvs_*` Blender operators, pure-Python `efx_format` / `epv_format` / `efx_format.sim` API, `EFXFieldItem` backing slots, and headless export/popup caveats.
+- [MHW Anim Tools](../mhw-toolchain/reference/addons/mhw-anim-tools.md): `mhw_anim_tools.inspect_lmt` and `import_selected_attached_timl` for inspecting `.lmt` TIML `EffectParameter1` call IDs.
 
 ## 1. How an Effect Gets Played
 
@@ -24,7 +26,7 @@ Reference files:
 | Weapon model -> which table | `wp/<class>/<id>/mod/<id>.evwp`, `uint32` at byte `0x6C` | `0` = `hm_wpNN.epv3`, `31` = `hm_wpNN_31.epv3` |
 | Weapon local table | `wp/<class>/<id>/epv/<id>.epv3` | Always-on / draw / sheathe groups (only some weapon slots have one) |
 | Armour piece table | `pl/f_equip/plNNN_NNNN/body/epv/f_bodyNNN.epv3` | Record `101` = always on while the **full set** is worn |
-| Animation | `.lmt` clip TIML `EffectParameter1` (`KeyFrameNN` + `WorkNoNN` = call ID) | Inspect TIML tracks in `.lmt` to map moves to call IDs |
+| Animation | `.lmt` clip TIML `EffectParameter1` (`KeyFrameNN` + `WorkNoNN` = call ID) | Inspect TIML tracks via `mhw_anim_tools.inspect_lmt` / `import_selected_attached_timl` ([MHW Anim Tools](../mhw-toolchain/reference/addons/mhw-anim-tools.md)) |
 | Game code | IDs never found in any `.lmt` clip (e.g., Dual Blades `2002`, `3800`, `3900/3901`, `5950`) | Hardcoded triggers (e.g., Demon Mode, trail enable, Frostcraft) |
 
 3. A new `.evwp` table number gives that weapon a **private table**: only weapons whose `.evwp` references that number play the custom effects. Proven on Sword and Shield (tables `31`, `19`) and Insect Glaive kinsects (`31`). `[confirmed in game]`
@@ -38,11 +40,11 @@ Reference files:
 ## 2. Workflow (Every EFX Edit)
 
 1. **Start from vanilla**: find a vanilla `.efx` in `<UNPACKED_CHUNKS>` close to the target visual style and renderer type. Never rebuild from another mod's already-patched `.efx` when you can start from clean vanilla files. `[measured]`
-2. **Map the call first**: confirm which `.epv3` table, group, record, and call ID fire on the target move (by inspecting `.epv3` records and `.lmt` TIML tracks, or placing tinted marker sparkles in free path slots during an in-game test clip). If no record fires on that move, a file-only effect cannot trigger there. `[measured]`
-3. **Edit through the EFX Editor Blender add-on**: run headless Blender (`blender -b`) to import -> edit fields / copy-paste entries / toggle Direct Trigger -> validate -> export -> re-import. Avoid raw hand byte edits on `.efx` binaries. `[measured]`
-4. **Export flags**: always export with `recalc_timl_length=False` and `auto_sort_attributes=False`. Leaving them enabled rewrites TIML durations (e.g., 40 -> 26 frames) and reorders blocks. With both disabled, an unedited vanilla file round-trips byte-identical except for a header memory field. `[measured]`
-5. **RIBBONBLADE flowmap quirk**: `enableFlowmap`, `flowOnce`, and `flowReverse` do not persist through the add-on UI export; patch those flags on the exported binary after export. `[measured]`
-6. **Hide instead of deleting vanilla entries**: deleting entries in vanilla `.efx` files leaves dangling `Subselect`/`Action` references and triggers an export popup that crashes headless Blender. Instead, remove the entry from the direct-trigger play list (preferred, saves particle spawns) or set `TRANSFORM3D.resize = 0`. An empty 72-byte `.efx` cleanly silences a vanilla call. `[measured]`
+2. **Map the call first**: confirm which `.epv3` table, group, record, and call ID fire on the target move (inspect `.epv3` via `epv_format.EPVFile` / `bpy.ops.epv.import_epv` and `.lmt` TIML tracks via `mhw_anim_tools.inspect_lmt` in [MHW Anim Tools](../mhw-toolchain/reference/addons/mhw-anim-tools.md), or place tinted marker sparkles in free path slots during an in-game test clip). If no record fires on that move, a file-only effect cannot trigger there. `[measured]`
+3. **Edit through MHW EFX Editor** ([addon guide](../mhw-toolchain/reference/addons/mhw-efx-editor.md)): run headless Blender (`blender -b`) with `bpy.ops.efx.import_efx` -> edit `EFXFieldItem` backing slots (`byte1_value`, `int3_value`, `float6_value`) / `efx.copy_entry` & `efx.paste_entry` / `efx.eof_toggle_entry` -> `bpy.ops.efx.validate` -> `bpy.ops.efx.export_efx` -> re-import, or use its zero-`bpy` `efx_format` / `epv_format` libraries. Avoid raw hand byte edits on `.efx` binaries. `[measured]`
+4. **Export flags**: always call `bpy.ops.efx.export_efx(..., recalc_timl_length=False, auto_sort_attributes=False)` (both default to `True`). Leaving them enabled rewrites TIML durations (e.g., 40 -> 26 frames) and reorders blocks. With both disabled, an unedited vanilla file round-trips byte-identical except for `double_buffer` growth. `[measured]`
+5. **RIBBONBLADE flowmap quirk**: `enableFlowmap`, `flowOnce`, and `flowReverse` are `'B'`-backed (`BYTE1` -> `item.byte1_value`); if UI edits fail to persist (e.g., path-only opaque fallback), patch them post-export via `efx_format` (`EFXFile.parse` -> `AttrBlock.decode()` / `.encode()`). `[measured]`
+6. **Hide instead of deleting vanilla entries**: deleting entries (`efx.delete_entry`) in vanilla `.efx` files leaves dangling `Subselect`/`Action` references and triggers `popup_menu` in `efx.export_efx`, crashing headless Blender. Instead, remove the entry from the direct-trigger play list (`bpy.ops.efx.eof_toggle_entry`, preferred, saves particle spawns) or set `TRANSFORM3D.resize = 0` (or bypass UI popups by calling `blender_efx.io_tree.export_efx_tree(root_col, recalc_timl_length=False)` directly). An empty 72-byte `.efx` cleanly silences a vanilla call. `[measured]`
 7. **Prepare textures properly**: full mip chain, BC7 sRGB (`format 31`), and premultiplied RGB (black RGB wherever alpha = 0) for additive entries; see Section 5.
 8. **Validate before shipping**: verify that all `.uvs`/`.tex`/`.mod3` paths inside `.efx` and `.epv3` resolve cleanly, effect textures are power-of-2 with full mip chains, additive textures have black RGB at alpha 0, alpha borders are clean, and simulated sizes fall within target cm bounds. Diff the edited `.efx`/`.epv3` field-by-field against vanilla. `[measured]`
 9. **Preview and install**: render a preview check (Section 7), review the frames yourself, then follow `mhw-mod-workflow` for backup, install, and reporting.
@@ -83,7 +85,7 @@ Reference files:
 | `RGBFIRE` textures: flame in Green channel, smoke in Red/Blue; tint comes from the block | Keep emitter body colour white and tint via `RGBFIRE` | `[measured]` |
 | Broken texture/UVS path draws a solid plain square | Shell heredocs can eat backslashes in paths; validate paths with a script | `[confirmed in game]` |
 
-Build flipbook `.uvs` files through the EFX Editor add-on's lossless `.uvs` writer (`efx_format/uvs.py`) so sequence counts and UV rects stay exact. `[measured]`
+Build flipbook `.uvs` files through MHW EFX Editor's lossless pure-Python writer (`efx_format.uvs.UVSFile`) or `bpy.ops.efx.uvs_import` / `uvs_export` / `uvs_gif_to_png` ([MHW EFX Editor](../mhw-toolchain/reference/addons/mhw-efx-editor.md)) so sequence counts and UV rects stay exact. `[measured]`
 
 ## 6. Per-Piece Armour Effects (SharpPluginLoader)
 
@@ -94,7 +96,7 @@ Build flipbook `.uvs` files through the EFX Editor add-on's lossless `.uvs` writ
 
 ## 7. Previews and Review
 
-1. **Headless simulation**: the EFX Editor add-on includes a headless simulator useful for static checks, timing, and approximate scale before booting the game. `[measured]`
+1. **Headless simulation**: MHW EFX Editor ships a zero-`bpy` particle engine (`efx_format.sim`: `Simulator`, `SimScene`, `from_efx_file`, 30 registered behavior modules — see [MHW EFX Editor](../mhw-toolchain/reference/addons/mhw-efx-editor.md)) useful for static checks, timing, and approximate scale before booting the game. `[measured]`
 2. **Scale accuracy**: simulated billboard and ribbon sizes match in-game centimetres within ~20%. Billboards below `6 cm` are barely readable; above `150 cm` they obscure the hunter. `[measured]`
 3. **Brightness/alpha quirk**: the simulator multiplies colour by `brightness` and reads colour byte 4 as alpha, so in-game-visible entries with `brightness = 0` or alpha pad byte `0` appear invisible in the sim unless normalized to `1` / `255` for preview. `[measured]`
 4. **Unmodelled behaviour**: game lighting, auto-exposure, bloom, EPV slot tinting (unless explicitly applied), `MESH` item scale, ground-snapped locators, and exact ribbon width calibration are not faithfully modelled offline. Judge final look from in-game video clips. `[measured]`
