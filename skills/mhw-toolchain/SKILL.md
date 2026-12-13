@@ -23,16 +23,17 @@ Related skills:
 
 ### Authoring & Conversion Tools
 
-| Tool | Role | Notes | Tag |
+| Tool & Source | Role | Notes | Tag |
 |---|---|---|---|
 | **Blender** (`<BLENDER_EXE>`, 4.2 LTS / 4.5 / 5.x) | Headless (`-b`) mesh/rig/render/import-export pipeline | Pin user add-on profiles if Steam auto-updates Blender (`BLENDER_USER_RESOURCES`). | `[confirmed in game]` |
-| **MHW Model Editor** (chikichikibangbang, v0.12+) | `.mod3`, `.mrl3`, `.ctc`, `.ccl` Blender import/export + dictionary reference (`master_material_dict.json`, `property_dict.json`) | Primary Blender add-on; disable `showConsole` in headless mode. | `[confirmed in game]` |
-| **Mod3 MHW Importer** | Alternative `.mod3`/`.mrl3` importer & bundled `TexConv.exe` reference | Useful reference for legacy `.mod3` workflows and `TexConv` pairing. | `[measured]` |
-| **EFX Editor** (Blender add-on) | `.efx` and `.epv3` import/export and headless particle preview | Pure-Python `efx_format` / `epv_format` modules also work outside Blender; never hand-edit `.efx` bytes. | `[confirmed in game]` |
-| **MHW_FreeKinetics** (Blender add-on) | `.lmt` animation read/write and motion conversion | Verified in Blender 4.2–4.5; supports hunter motions and gesture `.lmt` export. | `[confirmed in game]` |
-| **mmd_tools** (Blender add-on) | `.pmx` / `.pmd` / `.vmd` import for MMD character/gesture assets | Useful alongside pure-Python PMX parsers for inspecting source rigs and morphs. | `[confirmed in game]` |
-| **TexConv** (Microsoft DirectXTex) | PNG/TGA/DDS -> BC7/BC5/BC1 DDS payload encoding | Always pass `-srgb` with `*_SRGB` color formats; use pure-ASCII working paths (`cece8258/mhwi-modding (MIT)`). | `[confirmed in game]` |
-| **WorldChunkTool** | Unpack vanilla `.bin` chunks into `<UNPACKED_CHUNKS>` | Required for vanilla `.evhl`/`.evbd`/`.evam`, `armor.am_dat`, `armor_eng.gmd`, and reference skeletons/animations. | `[measured]` |
+| **MHW Model Editor** (v0.12+, 诸葛不太亮 (chikichikibangbang) & NSACloud — [GitHub](https://github.com/chikichikibangbang/MHW_Model_Editor) / [Nexus #8390](https://www.nexusmods.com/monsterhunterworld/mods/8390)) | `.mod3`, `.mrl3`, `.ctc`, `.ccl`, `.tex` Blender import/export + material/property dictionaries (`master_material_dict.json`, `property_dict.json`) | Primary modern Blender add-on (replaces legacy Blender 2.79 `Mod3-MHW-Importer`); disable `showConsole` in headless mode. See [addon guide](reference/addons/mhw-model-editor.md). | `[confirmed in game]` |
+| **Modding Toolkit** (v2.10+, Dimcirui — [GitHub](https://github.com/Dimcirui/Modding-Toolkit)) | Capcom/MHWI bone-mapping, skeleton alignment, batch export & rigging utilities (Blender 4.x / 5.x) | Pairs with MHW Model Editor for character/outfit porting workflows. See [addon guide](reference/addons/mhw-modding-toolkit.md). | `[confirmed in game]` |
+| **MHW EFX Editor** (v0.7.8+, Dimcirui — [GitHub](https://github.com/Dimcirui/MHW-EFX-Editor) / [Nexus #8796](https://www.nexusmods.com/monsterhunterworld/mods/8796)) | `.efx`, `.epv3`, `.uvs`, `.timl` import/export and headless particle preview | Pure-Python `efx_format` / `epv_format` modules also work outside Blender; never hand-edit `.efx` bytes. See [addon guide](reference/addons/mhw-efx-editor.md). | `[confirmed in game]` |
+| **MHW Anim Tools** (`mhw-anim-tools` v1.0+, wowo (`wowo-dot`) — [GitHub](https://github.com/wowo-dot/mhw-anim-tools)) | Modern Blender 4.5 LTS `.lmt` / `.timl` animation import/export (MIT) | Actively maintained Blender 4.5 LTS add-on with source-backed LMT merge export. See [addon guide](reference/addons/mhw-anim-tools.md). | `[measured]` |
+| **MHW-FreeKinetics** (v1.2+, Dimcirui, orig. AsteriskAmpersand — [GitHub](https://github.com/Dimcirui/MHW-FreeKinetics)) | `.lmt` animation read/write and VMD/gesture conversion | Blender 4.x port of legacy 2.79 `MHW-Free-HyperKinetics` (Blender 4.3–4.4; no 5.0+ due to removed `action.fcurves`). See [addon guide](reference/addons/mhw-freekinetics.md). | `[confirmed in game]` |
+| **mmd_tools** (MMD-Blender — [GitHub](https://github.com/MMD-Blender/blender_mmd_tools)) | `.pmx` / `.pmd` / `.vmd` import for MMD character/gesture assets | Useful alongside pure-Python PMX parsers for inspecting source rigs and morphs. | `[confirmed in game]` |
+| **TexConv** (Microsoft DirectXTex — [GitHub](https://github.com/microsoft/DirectXTex)) | PNG/TGA/DDS -> BC7/BC5/BC1 DDS payload encoding | Always pass `-srgb` with `*_SRGB` color formats; use pure-ASCII working paths (`cece8258/mhwi-modding (MIT)`). | `[confirmed in game]` |
+| **WorldChunkTool** (MHVuze — [GitHub](https://github.com/MHVuze/WorldChunkTool)) | Unpack vanilla `.bin` chunks into `<UNPACKED_CHUNKS>` | Required for vanilla `.evhl`/`.evbd`/`.evam`, `armor.am_dat`, `armor_eng.gmd`, and reference skeletons/animations. | `[measured]` |
 | **ffmpeg** | Extract gameplay frames for diagnosis; assemble preview clips | Use for frame-by-frame inspection of clipping, blinking, or cloth sway. | `[measured]` |
 | **Python 3** (`numpy`, `Pillow`) | Binary patching, texture baking, `.tex` assembly, zip verification | Portable scripts in [../../scripts/](../../scripts/README.md) use standard library only (zero third-party dependencies). | `[confirmed in game]` |
 
@@ -40,9 +41,9 @@ Related skills:
 
 | Plugin / Mod | Install Location | Role | Tag |
 |---|---|---|---|
-| **Stracker's Loader** | `<MHW_DIR>` (root DLLs) | NativePC file loading and C++ plugin host. | `[confirmed in game]` |
-| **MHWI-HelmFace** | `<MHW_DIR>/nativePC/plugins/MHWI-HelmFace.dll` | Enables custom character head/face `.mod3` inside any armor's `helm` slot. | `[confirmed in game]` |
-| **MHWI-PartPhysics** | `<MHW_DIR>/nativePC/plugins/MHWI-PartPhysics.dll` | Enables `.ctc` cloth/hair physics across all armor pieces (`helm`, `body`, `arm`, `wst`, `leg`); requires unique physics bone IDs across pieces. | `[confirmed in game]` |
+| **Stracker's Loader** (Strackeror — [Nexus #1982](https://www.nexusmods.com/monsterhunterworld/mods/1982)) | `<MHW_DIR>` (root DLLs) | NativePC file loading and C++ plugin host. | `[confirmed in game]` |
+| **Standalone Face Driver (MHWI-HelmFace)** (Dimcirui — [Nexus #9006](https://www.nexusmods.com/monsterhunterworld/mods/9006)) | `<MHW_DIR>/nativePC/plugins/MHWI-HelmFace.dll` | Enables custom character head/face `.mod3` inside any armor's `helm` slot. | `[confirmed in game]` |
+| **Physic Bones Limit Unlocker (MHWI-PartPhysics)** (Dimcirui — [Nexus #9005](https://www.nexusmods.com/monsterhunterworld/mods/9005)) | `<MHW_DIR>/nativePC/plugins/MHWI-PartPhysics.dll` | Enables `.ctc` cloth/hair physics across all armor pieces (`helm`, `body`, `arm`, `wst`, `leg`); requires unique physics bone IDs across pieces. | `[confirmed in game]` |
 
 ---
 
@@ -120,7 +121,17 @@ except RuntimeError:
 
 ---
 
-## 5. Portable Scripts & Preview Reference
+## 5. Blender Add-on Guides, Portable Scripts & Preview Reference
+
+### Source-Verified Blender Add-on Deep-Dive Guides
+
+- [MHW Model Editor](reference/addons/mhw-model-editor.md) — MOD3/MRL3/CTC/CCL/TEX modules, bundled material/property dictionaries, headless `bpy.ops.*` flags, and source-verified pitfalls.
+- [Modding Toolkit](reference/addons/mhw-modding-toolkit.md) — MHWI skeleton/face/physics-budget/chain/MRL3/outline automation and universal porting operators (Blender 4.x / 5.x).
+- [MHW EFX Editor](reference/addons/mhw-efx-editor.md) — `.efx`/`.epv3`/`.uvs`/`.timl` operators, pure-Python `efx_format`/`epv_format`/`sim` libraries, and headless export caveats.
+- [MHW Anim Tools](reference/addons/mhw-anim-tools.md) — Blender 4.5 LTS `.lmt`/`.timl` editing, source-backed merge export, and TIML Workspace.
+- [MHW-FreeKinetics](reference/addons/mhw-freekinetics.md) — Blender 4.3–4.4 `.lmt` node-tree animation tools, IK recalculation, and MMD-to-MHW gesture conversion.
+
+### Portable Scripts & Preview Caveats
 
 - Portable CLI utilities bundled with this repository: [reference/script-index.md](reference/script-index.md) and [../../scripts/README.md](../../scripts/README.md).
 - Offline physics, VFX, and Blender render preview caveats: [reference/preview-limits.md](reference/preview-limits.md).

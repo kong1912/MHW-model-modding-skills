@@ -49,12 +49,13 @@ SOFTWARE.
 
 These skills and scripts rely on the file-format research and tooling built by the Monster Hunter: World modding community:
 
-- **Strackeror** — *Stracker's Loader* (runtime mod & nativePC plugin loader for MHW:I)
-- **Dimcirui** — *HelmFace* and *PartPhysics* plugins enabling custom animated character heads and cross-piece armor cloth/hair physics
-- **AsteriskAmpersand** & **NSE** — *MHW Mod3 Importer* / *MHW Model Editor* (Blender `.mod3`, `.mrl3`, `.ctc`, `.ccl` format research and add-ons)
-- **MHW EFX Editor** authors & contributors — Blender `.efx` / `.epv` editor and pure-Python format codecs
-- **MHW_FreeKinetics** authors & contributors — Blender `.lmt` motion import/export add-on
-- **Microsoft DirectXTex** — `TexConv` texture compression and sRGB mipmap generator
-- **MHVuze** & **WorldChunkTool** contributors — `WorldChunkTool` game archive unpacker
-- **mmd_tools** (powroupi / UuuNyaa & contributors) — PMX/VMD support for Blender
+- **诸葛不太亮 (`chikichikibangbang`) & NSACloud** — *MHW Model Editor* ([GitHub](https://github.com/chikichikibangbang/MHW_Model_Editor) | [Nexus #8390](https://www.nexusmods.com/monsterhunterworld/mods/8390)), modern Blender `.mod3`, `.mrl3`, `.ctc`, `.ccl`, and `.tex` editor
+- **Dimcirui** — *MHW EFX Editor* ([GitHub](https://github.com/Dimcirui/MHW-EFX-Editor) | [Nexus #8796](https://www.nexusmods.com/monsterhunterworld/mods/8796)), *MHW-FreeKinetics* ([GitHub](https://github.com/Dimcirui/MHW-FreeKinetics)), *Modding Toolkit* ([GitHub](https://github.com/Dimcirui/Modding-Toolkit)), *Standalone Face Driver (HelmFace)* ([Nexus #9006](https://www.nexusmods.com/monsterhunterworld/mods/9006)), and *Physic Bones Limit Unlocker (PartPhysics)* ([Nexus #9005](https://www.nexusmods.com/monsterhunterworld/mods/9005))
+- **wowo (`wowo-dot`)** — *MHW Anim Tools* (`mhw-anim-tools`, [GitHub](https://github.com/wowo-dot/mhw-anim-tools)), modern Blender 4.5 LTS `.lmt` / `.timl` add-on (MIT)
+- **AsteriskAmpersand & CrazyT** — Legacy Blender 2.79 *Mod3-MHW-Importer* and *MHW-Free-HyperKinetics* plus foundational `.mod3` / `.mrl3` / `.ctc` / `.lmt` file-format research
+- **Strackeror** — *Stracker's Loader* ([Nexus #1982](https://www.nexusmods.com/monsterhunterworld/mods/1982)), runtime mod & `nativePC` loader for MHW:I
+- **Fexty12573** — *SharpPluginLoader* ([GitHub](https://github.com/Fexty12573/SharpPluginLoader)), C#/.NET runtime plugin framework for MHW:I
+- **Microsoft DirectXTex** — `TexConv` ([GitHub](https://github.com/microsoft/DirectXTex)), texture compression and sRGB mipmap generator
+- **MHVuze & WorldChunkTool contributors** — *WorldChunkTool* ([GitHub](https://github.com/MHVuze/WorldChunkTool)), game archive unpacker
+- **MMD-Blender** (orig. powroupi, UuuNyaa & contributors) — *mmd_tools* ([GitHub](https://github.com/MMD-Blender/blender_mmd_tools)), PMX/VMD support for Blender
 - **Blender Foundation** — Blender 3D creation suite
