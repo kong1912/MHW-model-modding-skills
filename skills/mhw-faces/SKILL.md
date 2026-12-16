@@ -78,6 +78,7 @@ On preprocessed MMD/PMX or imported FBX/UE meshes that carry non-identity `matri
    - Lower teeth / tongue / lower lip (`jd.z < -1 mm`) -> `MhBone_388 = min(1.0, -jd.z / 0.023)`.
    - Upper lip (`jd.z > 0.5 mm`, excluding upper teeth) -> `MhBone_381 = min(0.8, jd.z / 0.006)`.
    - Blend remaining weight `1.0 - sum(facial)` into base `MhBone_002`/`003`/`004`, keep top 4 weights per vertex, and normalize `[confirmed in game]`.
+   - **Never weight the mouth-corner bones `MhBone_384`/`385`** use only `381` and `388` (as working HelmFace faces do), with the rest on the head. The other lip-row bones (`379`/`380`/`382`/`383`/`386`/`387`/`389`/`390`) are untested on our faces `[untested]`. Automatic face-weight tools can add corner weights (the Modding Toolkit's `mhw.mmd_face_weights` gave `0.6` on `384`/`385`), so check the exported helm and fold any corner weights into `MhBone_004`. In the cutscene face clips sampled (`event/*/mot/pl000*_face.lmt`, 8 files) the corners move about `2x` as far as gameplay (`1.8 cm` vs `0.8 cm`): a corner-weighted mouth looked fine in gameplay but threw a dark-red flap of the mouth interior out across the face in cutscenes; removing the corner weights fixed it `[confirmed in game]`.
 
 ## 5. Verified Face Fix Recipes
 
@@ -105,6 +106,7 @@ Always modify weights or minimal vertices on the face `.mod3` only; never distor
 3. **Isolate uncertain causes**: If a mystery artifact/dot appears, build a quick **color-diagnosis test** pointing every face material to a distinct flat solid color — the dot's color immediately proves which mesh caused it `[confirmed in game]`.
 4. **Change one variable at a time**: Swap only the face `.mod3` (or single texture) into the working package for clean A/B comparison `[confirmed in game]`.
 5. **Verify every expression family** (close-up, both eyes, before and after):
+   - **Cutscenes are a separate check**: gameplay expressions passing does not prove cutscenes. Cutscene face clips (`event/*/mot/pl000*_face.lmt`) drive the mouth bones further than `pl_face.lmt` (lower lip `3.6 cm` vs `2.3 cm`, corners `1.8 cm` vs `0.8 cm`); test at least one story or canteen-meal cutscene in game before calling a new face done `[confirmed in game]`.
    - Rest, half blink, full blink, sleep (entry `50`), smiles (`470`, `471`, `472`), guild card expressions (`400`, `401`, `402`, `410`).
    - For **any mouth edit**, also check puckers (`431`, `471`) plus entries `52` and `68` — fixes that look clean on smile `470` / open `503` can tear on puckers `[confirmed in game]`.
    - Measure per-side lid gaps and closed lash-band thickness (`2.5 mm` columns) rather than eyeballing a single frame `[measured]`.
@@ -114,6 +116,7 @@ Always modify weights or minimal vertices on the face `.mod3` only; never distor
 - **Face material flags**: Use solid flag `80700400` for face skin, hard-alpha lashes, and opaque iris. Uniform soft overlays over skin or eyes create see-through holes in game `[confirmed in game]`. A dedicated soft-alpha iris highlight layer may remain on `00700406` as its own material; never hard-cut soft iris highlights (they turn into harsh white bars) — instead composite soft iris rims over opaque sclera `[confirmed in game]`.
 - **Keep the shared `pl_face.lmt` standardized**: Fix individual eye closure issues in each character's face weights rather than weakening the shared expression pack `[confirmed in game]`.
 - **Proven dead ends — do not repeat**:
+  - Fading the lower-lip weight with depth inside the mouth (to keep a deep mouth interior from swinging out) did not stop the cutscene mouth flap; the corner-bone weights were the cause `[confirmed in game]`.
   - Multi-bone per-character lip/corner weight fitting (12-bone lips, corner gains) tears on pucker expressions `[confirmed in game]`.
   - Weighting thin anime eyebrows to `305–313` bends them into cups/kinks and drops them onto lashes `[confirmed in game]`.
   - Flattening the iris, removing highlight meshes, or swapping iris RMT does **not** fix sclera white-dot poke-through `[confirmed in game]`.
