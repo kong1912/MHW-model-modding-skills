@@ -12,6 +12,7 @@ Always run Blender automation headlessly (`blender -b -P <script.py> -- <args>`)
 | [`../../../scripts/mod_verify.py`](../../../scripts/mod_verify.py) | Zero-dependency validator for any `.zip` or unpacked `nativePC/` tree: verifies `.ctc` length (`80 + ch*80 + nd*112`), `.ccl` length (`16 + cnt*64`), `.mod3`/`.mrl3`/`.tex`/`.evhl` magics, cross-piece PartPhysics bone ID collisions (`node +72`), MRL3 texture resolution, and EVHL neutrality. |
 | [`../../../scripts/slot_relocate.py`](../../../scripts/slot_relocate.py) | Relocates a character mod between armor slots and writes embedded blank 80B `.ctc` / 16B `.ccl` files so vanilla slot physics never bleed onto custom pieces. |
 | [`mhw-physics-preview`](https://github.com/kong1912/mhw-physics-preview) (`pp_orphans.py`) | Offline orphan physics-bone checker: auto-detects any `plNNN_NNNN` slot(s) in a `.zip`, skips `helm` by default (HelmFace uses 300+ facial IDs; opt-in `--include-helm`), and exits non-zero on `--strict` if any weighted physics bone lacks a `.ctc` chain. |
+| [`mhw-physics-preview/blender_addon`](https://github.com/kong1912/mhw-physics-preview/tree/main/blender_addon) (v1.2+) | Blender 4.2+ add-on: bakes the same solver on the real mesh in the viewport (N-panel **MHW Physics**), real hunter motions from `motions.json`, **Follow fix** on by default, one shared hunter skeleton for all pieces, editable `CCL_*` capsules, short per-chain report in the sidebar. |
 | [`mhw-physics-preview`](https://github.com/kong1912/mhw-physics-preview) (`pp_sim.py`, `pp_lmt_dump.py`) | Standalone offline `.ctc`/`.ccl` physics video previewer & per-chain report generator: auto-detects any `plNNN_NNNN` (`f_equip`/`m_equip`) slot, supports `--simple` (procedural motion fallback), `--fast` (60 fps sim / 30 fps lightweight video), and `--motions <motions.json>` (dumped from your own unpacked `.lmt` via `pp_lmt_dump.py`). |
 
 ### Blender Add-on Physics Operators
@@ -82,7 +83,8 @@ The standalone [`mhw-physics-preview`](https://github.com/kong1912/mhw-physics-p
 - Highlight-rendering bone groups to confirm which chain drives which visual panel.
 
 **Known pitfalls (`[measured]` — never treat a passing offline sim as final proof):**
-- **Follow-force bug:** Simple Verlet sims often turn `TransForce` into extra forward run velocity, creating false limit flicks and exaggerated run sinks.
+- **Follow-force bug:** Simple Verlet sims often turn `TransForce` into extra forward run velocity, creating false limit flicks and exaggerated run sinks. The Blender add-on 1.2 fixes this (**Follow fix**, on by default); `pp_sim.py` still has it, so add-on and CLI run numbers differ unless the fix is turned off.
+- **Skirt vs legs in motion:** Even with real motions and the follow fix, the preview cannot prove whether legs poke through a skirt. A skirt stiffened to look tidy in the preview poked more in game `[confirmed in game]`.
 - **Ignored rest frames:** Most simple sims ignore the CTC 3×3 node rest matrix, so bone/frame mismatches that tear skirts into strips in game look fine in the sim unless explicitly emulated.
 - **Weight truncation:** Dropping small weights (`< 1%`) without renormalizing, or misreading unnormalized 8-weight sums, flares skirt panels that never flare in game.
 - **Hinge axis & branch chains:** Treating `AngleMode=2` (Hinge) purely as fore/aft, or attaching branch chains to the parent's rest pose instead of live pose, diverges from engine behavior.

@@ -117,7 +117,7 @@ These skills assume you have the standard MHW modding toolchain installed locall
 
 - **[Ezekial711/MonsterHunterWorldModding](https://github.com/Ezekial711/MonsterHunterWorldModding)** *(external reference, ID lookup tables only)* — Community wiki with Armor / Weapon / Monster ID pages, usable as a fallback when `<UNPACKED_CHUNKS>` is unavailable for `scripts/armor_id_lookup.py`. **Do not follow its legacy Blender 2.79 tooling or workflow guides.**
 
-- **[mhw-physics-preview](https://github.com/kong1912/mhw-physics-preview)** — Offline `.ctc`/`.ccl` cloth & hair physics previewer and orphan physics-bone checker (`pp_sim.py`, `pp_orphans.py`, `pp_lmt_dump.py`). Auto-detects any `plNNN_NNNN` armor slot in a mod `.zip`, runs with built-in procedural motion (`--simple`) or dumped `.lmt` clips (`--motions`), and renders front/side `.mp4` previews alongside per-chain metrics (see [preview-limits.md](skills/mhw-toolchain/reference/preview-limits.md)).
+- **[mhw-physics-preview](https://github.com/kong1912/mhw-physics-preview)** — Offline `.ctc`/`.ccl` cloth & hair physics previewer and orphan physics-bone checker (`pp_sim.py`, `pp_orphans.py`, `pp_lmt_dump.py`), plus a Blender add-on (`blender_addon/`, v1.2+) that bakes the same solver on the real mesh in the viewport with real hunter motions and the follow fix. Auto-detects any `plNNN_NNNN` armor slot in a mod `.zip`, runs with built-in procedural motion (`--simple`) or dumped `.lmt` clips (`--motions`), and renders front/side `.mp4` previews alongside per-chain metrics (see [preview-limits.md](skills/mhw-toolchain/reference/preview-limits.md)).
 
 ---
 

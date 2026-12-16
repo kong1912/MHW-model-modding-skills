@@ -29,6 +29,8 @@ Compare proposed parameters against these rows before exporting; flag anything f
 | Wide mini-skirt under an open coat | Same `15–20 deg` vertex tilt | **REJECT** — collided with coat, reverted |
 | Mid-weight skirt + hair pair | Designed per material: skirt `-400 / 0.40 / 0.15 / 0.05 / 37 deg`, hair `-300 / 0.40 / 0.50 / 0.08 / 26 deg` | **PASS** |
 | Mini-skirt standing sag | `spring 0.04 → 0.15` | **PASS-ish** — less sag, minor idle shake remained |
+| Waist-hung skirt (16 chains), tuned in the offline preview | Stiffer skirt: `d=0.25`, `spring=0.20`, limits `8 deg` waist → `30 deg` hem, full-size thigh capsules | **REJECT** — looked tidy in the preview, but legs poked through more easily in game |
+| Same skirt, front = one continuous apron | Old `.ctc` restored + hybrid thigh-follow weights, centre `\|x\| < 6 cm` to pelvis (repo crossfade tore the apron in preview) | **WAIT** — installed and tried in game; user moved on without complaint but gave no explicit pass |
 
 ---
 
