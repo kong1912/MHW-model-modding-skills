@@ -58,8 +58,10 @@ Read before proposing any physics fix. Format: **what was tried → what happene
 
 ## 4. Diagnosis Traps
 
-38. **Trusting an unfixed preview sim's run numbers** → legacy `TransForce` bug turned follow into extra forward run velocity, inventing phantom limit flicks and run sinks `[measured]`.
+38. **Trusting an unfixed preview sim's run numbers** → legacy `TransForce` bug turned follow into extra forward run velocity, inventing phantom limit flicks and run sinks `[measured]`. Fixed in the Blender add-on 1.2 (**Follow fix**, on by default); `pp_sim.py` still stores follow as speed, so its run numbers keep this bias.
 39. **Computing chain weight gradient `u` from `last_bone.tail - first_bone.head`** → imported MHW chain bones have dummy `+Z, length=0.05` tails, producing meaningless noise (`cece8258/mhwi-modding (MIT)` Case 15) `[measured]`. **Lesson:** Always project vertices onto the chain's actual node-head polyline.
 40. **Uncalibrated penetration metrics** → a depth probe read a known `3 cm` poke as `0.5 cm`, and signed-distance sign flips reported 99.75% outside as 99.75% inside `[measured]`. **Lesson:** Always calibrate any metric on a known ground-truth point first.
 41. **Guessing chain roles purely from automated heuristics** → misclassified chest jiggle as coat, coats as dress, and a necktie as strap `[measured]`. **Lesson:** Highlight-render every chain group before tuning.
 42. **Misreading unnormalized/negative-remainder stored weights in offline previews** → preview flared panels that rendered normally in game `[measured]`.
+43. **Tuning a skirt against leg poking in the offline preview** (stiffer: pull-back `0.20`, `8 deg` waist limit, full-size thigh capsules) → looked tidy in the preview, but legs poked through more easily in game `[confirmed in game]`. **Lesson:** The preview cannot prove skirt-vs-leg poking in motion, even with real hunter motions and the follow fix. Use it for tears, rest contact and dead chains, and let the game decide poking.
+44. **Crossfading a continuous front apron between left and right thighs** (`±6 cm` centre blend of the hybrid recipe) → apron tore at the centre in the Blender preview `[measured]`. **Lesson:** Send the centre strip to the pelvis (`MhBone_013`); only side panels follow the thighs (see #22).
