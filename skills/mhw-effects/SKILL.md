@@ -12,6 +12,7 @@ Related skills: `mhw-mod-workflow` (backup, review, install, report), `mhw-toolc
 Reference files:
 - [reference/rules-and-values.md](reference/rules-and-values.md): field values, recipes, size targets, units, and self-lit shader scans.
 - [reference/lessons.md](reference/lessons.md): symptom -> cause table, rejected guesses, and weapon/armour class notes.
+- [reference/longsword-mods-study.md](reference/longsword-mods-study.md): how five strong Long Sword effect mods are built (layered trails, `MESH` big moves, call map incl. Helm Breaker phases, shells, textures, shared hit marks).
 - [MHW EFX Editor](../mhw-toolchain/reference/addons/mhw-efx-editor.md): exact `efx.*` / `epv.*` / `uvs_*` Blender operators, pure-Python `efx_format` / `epv_format` / `efx_format.sim` API, `EFXFieldItem` backing slots, and headless export/popup caveats.
 - [MHW Anim Tools](../mhw-toolchain/reference/addons/mhw-anim-tools.md): `mhw_anim_tools.inspect_lmt` and `import_selected_attached_timl` for inspecting `.lmt` TIML `EffectParameter1` call IDs.
 
@@ -64,6 +65,7 @@ Reference files:
 10. **Unwanted full-weapon glow**: always-on `PARENTEMISSIVE` entries illuminate the entire weapon through its emissive mask—a weapon without an EM mask glows completely. Take that entry off the play list. Also never write CMM texture alpha = `255` on weapon textures (CMM alpha drives self-glow). `[confirmed in game]`
 11. **Kinsects**: `.evwp` `0x6C` sets the effect table and `0x64` sets the motion set index; kinsect table calls play **only when the kinsect is powered**. `[confirmed in game]`
 12. **Hitboxes**: weapon hitboxes are controlled by per-class collision files and do not change with model length. `[measured]`
+13. **Look quality**: strong weapon effects are layered (thin additive trail layers, a negative-emissive dark layer, `MESH` slash pieces with staggered life, hundreds of tiny sparks), painted as white shapes coloured per entry. Recolouring or re-texturing vanilla flashes alone looks flat. See [reference/longsword-mods-study.md](reference/longsword-mods-study.md). `[measured]`
 
 ## 4. Armour Effects (Always On, Body Attached)
 
