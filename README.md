@@ -88,6 +88,7 @@ All 4 scripts live in [scripts/](scripts/README.md) and require only Python 3 (z
 | [scripts/slot_relocate.py](scripts/slot_relocate.py) | Relocate any HelmFace character mod `.zip` or `nativePC/` dir from `pl<SRC>` to `pl<DST>` with neutralized `.evhl` and full 5-piece `.ctc`/`.ccl` coverage |
 | [scripts/mod_verify.py](scripts/mod_verify.py) | Validate any MHW mod `.zip` or `nativePC/` dir (MOD3/MRL3/CTC/CCL/TEX/EVHL headers, exact lengths, texture paths, and cross-piece PartPhysics bone-ID collisions) |
 | [scripts/evhl_neutralize.py](scripts/evhl_neutralize.py) | Inspect or neutralize `.evhl` face scale (`0x0C` -> `(1, 1, 1)`) and visibility flag (`0x26` -> `1`) |
+| [scripts/weapon_effect_map/](scripts/weapon_effect_map/) | Read out which effects every weapon move, projectile and table plays (source of the [weapon effect maps](skills/mhw-effects/reference/weapon-maps/README.md)) |
 
 See [scripts/README.md](scripts/README.md) for full command-line examples.
 
@@ -102,7 +103,7 @@ These skills assume you have the standard MHW modding toolchain installed locall
 | **Blender** (4.5 LTS / 5.x) | 3D mesh, rigging, headless scripting, and preview rendering | [blender.org](https://www.blender.org/) |
 | **MHW Model Editor** (诸葛不太亮 / chikichikibangbang & NSACloud) | Import/export `.mod3`, `.mrl3`, `.ctc`, `.ccl`, and `.tex` in Blender (replaces legacy Blender 2.79 `Mod3-MHW-Importer`) — [Skill Guide](skills/mhw-toolchain/reference/addons/mhw-model-editor.md) | [GitHub — MHW_Model_Editor](https://github.com/chikichikibangbang/MHW_Model_Editor) \| [Nexus #8390](https://www.nexusmods.com/monsterhunterworld/mods/8390) |
 | **Modding Toolkit** (Dimcirui) | Blender 4.x+ Capcom / MHWI bone-mapping, rigging, and modding utilities — [Skill Guide](skills/mhw-toolchain/reference/addons/mhw-modding-toolkit.md) | [GitHub — Dimcirui/Modding-Toolkit](https://github.com/Dimcirui/Modding-Toolkit) |
-| **MHW EFX Editor** (Dimcirui) | Import/export `.efx`, `.epv3`, `.uvs`, and `.timl` VFX files in Blender — [Skill Guide](skills/mhw-toolchain/reference/addons/mhw-efx-editor.md) | [GitHub — Dimcirui/MHW-EFX-Editor](https://github.com/Dimcirui/MHW-EFX-Editor) \| [Nexus #8796](https://www.nexusmods.com/monsterhunterworld/mods/8796) |
+| **MHW EFX Editor** (Dimcirui) | Import/export `.efx`, `.epv3`, `.uvs`, and `.timl` VFX files in Blender — [Skill Guide](skills/mhw-toolchain/reference/addons/mhw-efx-editor.md) | [Nexus #8796](https://www.nexusmods.com/monsterhunterworld/mods/8796) (newest, 0.7.8+) \| [GitHub — Dimcirui/MHW-EFX-Editor](https://github.com/Dimcirui/MHW-EFX-Editor) (older 0.7.1) |
 | **MHW Anim Tools** (wowo / `wowo-dot`) | Modern Blender 4.5 LTS `.lmt` / `.timl` animation import/export add-on (MIT) — [Skill Guide](skills/mhw-toolchain/reference/addons/mhw-anim-tools.md) | [GitHub — wowo-dot/mhw-anim-tools](https://github.com/wowo-dot/mhw-anim-tools) |
 | **MHW-FreeKinetics** (Dimcirui; orig. AsteriskAmpersand) | Blender 4.x port of `MHW-Free-HyperKinetics` for `.lmt` animation import/export — [Skill Guide](skills/mhw-toolchain/reference/addons/mhw-freekinetics.md) | [GitHub — Dimcirui/MHW-FreeKinetics](https://github.com/Dimcirui/MHW-FreeKinetics) |
 | **mmd_tools** (MMD-Blender) | PMX/VMD model and motion import/export in Blender | [GitHub — MMD-Blender/blender_mmd_tools](https://github.com/MMD-Blender/blender_mmd_tools) |

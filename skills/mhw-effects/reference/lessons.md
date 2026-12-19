@@ -30,8 +30,23 @@ Rejected hypotheses are preserved deliberately—they represent real wasted test
 | Custom parser prints shifted entry names | Label table stores `Actions` first, then main bodies including root | Compare parser output against add-on UI names | Align parser with Actions-first label layout | `[measured]` |
 | Rotation / offset lands on wrong axis | `FLOAT6` order is `(x, xj, y, yj, z, zj)` (index `2` = Y, not index `1`) | Dump `FLOAT6` array | Write Y to index `2` | `[confirmed in game]` |
 | Armour effect doubled when wearing full set | Both vanilla full-set `f_bodyNNN.epv3` group `101` and per-piece plugin fired | Count active instances with full set equipped | Move plugin's `.epv3` to a non-vanilla path | `[confirmed in game]` |
+| Effect shows only sometimes | The move fires a different record under a buff / charge level / spirit level / powered kinsect | Note the state in the clip; test by adding a marker to each candidate call | Put the effect on every call that state uses | `[confirmed in game]` |
+| Effect recolour works on some parts but not others | Colours are painted into the texture itself (tint only multiplies) | Open every texture the entry uses | Paint the texture white/grey and tint per entry | `[confirmed in game]` |
+| Whole weapon glows after adding a colour mask | Colour-mask texture made solid instead of transparent like vanilla | Compare the mask's alpha with the vanilla mask | Keep the mask transparent where nothing should glow | `[confirmed in game]` |
+| Effect faces the wrong way on some swings | Entry is glued to the weapon bone's axis, not world/hunter | Step through clip frames and watch whether it turns with the blade | Change `relationRot` / attach joint, not shader flags | `[confirmed in game]` |
+| Flames/trail invisible after "spreading them out" | Same spawn count spread over a wider band, or particles too small for the weapon | Compare particle size with weapon length | Keep spawn tight or raise count; scale to the weapon | `[confirmed in game]` |
+| Weapon turns into a checkerboard after moving it to another weapon number | Zip used the slot's vanilla `.mrl3` / number-named texture folder | Check `.mrl3` and texture paths for the old number | Ship own `.mrl3` + number-free texture folder | `[confirmed in game]` |
+
+| Own `MESH` effect draws a vanilla picture, looks flat | Pasted entry kept its `MATERIAL` block, which overrides the mesh's own `.mrl3` | List the entry's blocks | Delete the `MATERIAL` block from the pasted entry | `[measured]` |
+| Scrolling or sweeping texture never appears | `UVCONTROL.offsetAdd` was set as if it were per frame (it is per second) and life ended on the empty half | Compare `offsetAdd x life / 60` with the sweep you need | Multiply the speed by 60, or shorten the sweep | `[measured]` |
+| Slash shapes look like still pictures popping in | Crescents drawn as camera-facing sprites that only fade | Step through a clip | Use ribbons or `MESH` pieces with a texture sweep and staggered starts | `[confirmed in game]` |
+| Trail is a solid black or opaque band | Dark layer used alpha blend with a dark colour (negative emissive does not save it) | Check `blendStateType` of each trail layer | Use additive layers only, thin and bright | `[confirmed in game]` |
+| Impact lost its punch after silencing vanilla entries | The screen blur (`PTBEHAVIOR`) and `REFRACTION` entries were taken off the play list too | Compare the play list with vanilla | Keep those entries, silence only the sprites and ribbons | `[measured]` |
 
 ## 2. Rejected Guesses (Do Not Repeat)
+
+- **"Files can't snap an effect to the ground"**: false. Vanilla dust `.efx` already contain a ground-finder raycast part; copying it put the Insect Glaive vault circle on the terrain. Search vanilla for a mechanism before saying impossible. `[confirmed in game]`
+- **Flame fixes that only changed renderer and brightness** (3 failed rounds): the cause was in fields never checked (parent angle tracking, emitter rotation jitter, rotation velocity, `UVSEQUENCE` random orientation, blend). Dump **all** fields of the broken entry next to a working vanilla one before editing. `[confirmed in game]`
 
 - **"Blade ribbons cannot draw in Greatsword attack calls"**: false—the ribbon was on `jointNo = -1`. Moving it to joint `30` made the trail render immediately. `[confirmed in game]`
 - **"Headless simulator sizes are ~20x too small for cotton/cloud entries"**: false—the huge grey clouds in the test clip were vanilla dust particles; simulator cm measurements are within ~20%. `[measured]`

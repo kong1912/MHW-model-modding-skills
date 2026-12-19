@@ -15,8 +15,8 @@ Evidence tags: `[confirmed in game]` = verified live in Monster Hunter World: Ic
 | **Version Inspected** | `0.7.8` (`_VERSION = (0, 7, 8)` in `__init__.py` and `version = "0.7.8"` in `blender_manifest.toml`) |
 | **License** | `GPL-3.0-or-later` |
 | **Blender Compatibility** | `4.3.0+` via Blender Extensions (`blender_manifest.toml`); legacy `bl_info` declares `3.6.0+` |
-| **GitHub Repository** | `https://github.com/Dimcirui/MHW-EFX-Editor` (confirmed in `addon_updater_ops.py`) |
-| **Nexus Mods Page** | `https://www.nexusmods.com/monsterhunterworld/mods/8796` |
+| **GitHub Repository** | `https://github.com/Dimcirui/MHW-EFX-Editor` (confirmed in `addon_updater_ops.py`). Note: on 2026-12-19 its `main` branch was still at `0.7.1`; this guide was written from `0.7.8`. |
+| **Nexus Mods Page** | `https://www.nexusmods.com/monsterhunterworld/mods/8796` — **download here** for the newest build (`0.7.8`+) |
 | **UI Location** | `View3D > Sidebar` tabs: `EFX`, `EPV`, `EFX TIML`, `UVS` |
 
 ### Preferences (`EFX_Preferences`)

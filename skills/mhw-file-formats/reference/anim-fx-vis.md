@@ -17,6 +17,7 @@ All layouts are `[measured]` unless tagged otherwise. Use [armor_id_lookup.py](.
 - Keyframes store **frame deltas** until the next key, not absolute frame indices `[measured]`.
 - Common track usages: `0` = local rotation quaternion `xyzw`, `1` = translation, `3`/`4` with bone `-1` = root rotation/translation `[measured]`.
 - Compressed tracks can be scaled cleanly by adjusting only their `bounds` vectors; constant tracks scale via their `+24` reference value `[measured]`.
+- Clip numbers used by weapon moves: `hm/wp/wpNN/mot/wNN_00/wNN_00.lmt`. `.fsm` (below) names the moves, but only connector clips are linked by number `[measured]`.
 - Weapon VFX call events live in `TIML` `nTimelineParam::EffectParameter1` (`KeyFrameNN` = frame, `WorkNoNN` = EPV call ID) `[measured]`.
 
 ### Recommended `.lmt` / `.timl` Blender Add-ons
@@ -65,10 +66,27 @@ Edit via **MHW EFX Editor** (`bpy.ops.epv.import_epv` / `bpy.ops.epv.export_epv`
 
 | Offset | Meaning | Tag |
 |---|---|---|
-| `0x6C` | Effect table suffix `N` -> loads weapon-specific `wp/<class>/epv/hm_wpNN_<N>.epv3` + `wp/<class>/sound/hm_wpNN_<N>.epvsp` (isolates custom VFX to one weapon) | `[confirmed in game]` |
-| `0x64` | Kinsect motion set index (`wp/mus/mot/wg10mus_<N>`) | `[confirmed in game]` |
+| `0x6C` | Effect table suffix `N` -> loads weapon-specific `wp/<class>/epv/hm_wpNN_<N>.epv3` + `wp/<class>/sound/hm_wpNN_<N>.epvsp` (isolates custom VFX to one weapon). Kinsects use the same byte (`hm_wp10mus_<N>`), not `0x74` | `[confirmed in game]` |
+| `0x64` | Kinsect motion set index (`wp/mus/mot/wg10mus_<N>`). Also non-zero on some weapons of most other classes; meaning there unknown | `[confirmed in game]` (kinsect) |
 | `0x68` | Weapon hold type (`0` standard blades, `1` forearm gauntlet dual blades, `2`–`4` other) | `[measured]` |
 | `0x5C` | Suspected sheath scale | `[untested]` |
+
+---
+
+### `.shlp` (Shell Parameters: projectiles and explosions) `[measured]`
+
+`hm/wp/wpNN/shell/data/*.shlp`. Unlike the other weapon files they are **encrypted**: Blowfish ECB over little-endian 32-bit words; the key and the field list are published by [Synthlight/MHW-Editor](https://github.com/Synthlight/MHW-Editor) (`EncryptionKeys.cs`, wiki page `.shlp`). Decoding every player weapon shell and looking its slots up in the call tables resolved about 300 references; the few misses are placeholders (`999`) or a table our unpacked chunks lack.
+
+1. 12-byte header, then the model path.
+2. 12 effect slots, each an optional `.epv3` path: body, muzzle, ground hit, wall hit, object hit, delay set, life end, locus, monster reflect, custom 0-2; then 12 sound slots in the same order.
+3. Integers give **group ID + record ID** (the record's own ID field, not its position) for body, muzzle, ground, wall, object and locus.
+4. Child shells by path (for example arrow -> explosion).
+
+An empty slot means the shell draws nothing itself; the blast then comes from the move's call table. `.shll` lists a weapon's shells in plain text.
+
+### `.fsm` (Move Graph) `[measured]`
+
+`hm/wp/wpNN/wpNN_action.fsm` is a plain `XFS` file: nodes with the developers' Japanese move names, the action number (`ActionNo.EnumValue`, named in the [community action list](https://github.com/Ezekial711/MonsterHunterWorldModding/wiki/Player-Weapon-Action-IDs)), links to the next moves, and for **connector** nodes the clip number (`MotionNo`). The clip number of a full attack is not in the file.
 
 ---
 

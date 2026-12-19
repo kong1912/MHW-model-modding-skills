@@ -8,7 +8,7 @@ Complete source-verified reference for **Modding Toolkit** (`modding_toolkit`), 
 |---|---|
 | **Addon Name (`bl_info`)** | `Modding Toolkit` (package `modding_toolkit`) |
 | **Author** | **Dimcirui** |
-| **Version** | `2.10.0` |
+| **Version** | `2.10.0` (full source read); `2.15.1` changes in [Section 6](#6-changes-up-to-2151-2026-12) |
 | **Canonical Repository** | `https://github.com/Dimcirui/Modding-Toolkit` |
 | **License** | **GNU GPL v3.0** (source `.py` & author JSON presets); bundled Capcom reference skeletons/blank templates under `assets/` are excluded (`NOTICE.md`); bundles MIT `texconv.dll` (`matyalatte/Texconv-Custom-DLL`) and `GDeflateWrapper.dll` |
 | **UI Locations** | `3D View > Sidebar > MOD Toolkit` (`MHW_PT_main`, `MHW_PT_personal_tools`, `MHW_PT_preset_editor_top`), `Image Editor > Sidebar > MOD Toolkit` (`MT_PT_TexConvert`), `Shader Node Editor > Sidebar > MOD Toolkit` (`NODE_PT_mtk_packed_shader`) |
@@ -116,3 +116,19 @@ Complete source-verified reference for **Modding Toolkit** (`modding_toolkit`), 
    - **Blender 5.x lazy image load**: `bpy.data.images.load()` keeps `has_data == False` until `.size` is accessed.
    - **Blender < 4.0**: Packed shader UI (`mtk.*`) is automatically disabled (`HAS_NODE_PANELS` / `HAS_NODE_INTERFACE` gate).
 7. **Dialog Operators in Headless Mode**: `mhwi.auto_create_chains`, `mhwi.add_facial_bones`, `mhwi.split_physics_bones`, and `mhwi.set_mesh_display_condition` all implement `invoke()` popups — always pass `'EXEC_DEFAULT'` when scripting under `blender -b`.
+
+## 6. Changes up to 2.15.1 (2026-12)
+
+Checked against the `2.15.1` release (GitHub `main`, 2026-12-18). The MHWI section is otherwise unchanged since `2.10`. Tags: `[measured]` = seen in the add-on source; `[untested]` = not yet tried on an MHW build.
+
+| Change | What it means for MHW work | Tag |
+|---|---|---|
+| **Simplify Chains** (`mhw.general_tools(action='SIMPLIFY_CHAIN')`) keeps weight gradients | Pairs bones along each chain and merges their weights without flattening the soft falloff; unweighted tail bones are skipped | `[untested]` |
+| **Split Chain** (`mhw.general_tools(action='SPLIT_CHAIN')`, added 12-09) | Active chain = the one to remove; select exactly two other chain heads. Its weights are split 50/50 onto those two chains bone by bone (overflow to the last bone), then the active chain is deleted. Useful for removing a middle skirt/hair chain without leaving a hole | `[measured]` source, `[untested]` in game |
+| **DDS sRGB brightness fix** | Converted colour textures no longer come out too dark/bright from a wrong sRGB tag; the converter shows what AUTO resolved to (sRGB vs linear) | `[untested]` |
+| **Mip chains stop at 8 px** | The converter ends mips at a short side of 8 (vanilla Wilds/Onimusha style). MHW effect textures were proven with **full** mip chains; whether 8 px stops are fine in MHW is unknown, so keep full chains for effect `.tex` until tested | `[untested]` |
+| **Non-ASCII name cleanup** | New panel lists and renames non-ASCII bone and vertex-group names (common in MMD sources) | `[untested]` on MHW |
+| **One A-to-T-Pose button** | One button levels the arms into a T-pose for any source (MMD A-pose or REE) | `[untested]` on MHW |
+| **MRL3 Generator material ticks** | You can tick which materials to regenerate, so a fixed material is not overwritten | `[untested]` |
+
+**Not for MHW:** Quick Make, PhysBones/rigid bodies to chains, Fit Colliders, the new pose/pre-export checks and lilToon are **Wilds/RE only** in `2.15.1`.

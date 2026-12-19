@@ -36,8 +36,22 @@ Frames are `60 fps` unless noted. Use the EFX Editor add-on's Field Descriptions
 | `UVSEQUENCE.loopingMode` / `loopingOrientation` | `1` / `0` = steady sequential loop; `42` / `3` = play once + random flips/orientation | `[confirmed in game]` |
 | `UVSEQUENCE.playSpeed` | `1.0` = 30 flipbook frames per second (verified from in-game video) | `[measured]` |
 | `MESH` `tracking_flags = 4` | Billboard/camera-facing mode (flat discs vanish edge-on unless set) | `[confirmed in game]` |
+| `MESH` `tracking_flags = 6` | Mesh follows the bone position but **not** its rotation (wiki EFX-Effect-Editing) | `[untested]` |
 | `MESH` colour / material | `mod3Path` for mesh; texture slots named `slotpath_<set>_<hash>`; `BOOL` fields use `bool_value` | `[measured]` |
 | Add-on array fields | `INT3` / `FLOAT6` properties must be written via `int3_value` / `float6_value` (writing generic fields silently leaves spread/position unchanged) | `[confirmed in game]` |
+
+### Speed units `[measured]` (read from the EFX Editor 0.7.8 simulator, 60 fps)
+
+Mixing these up is a silent failure: a sweep set 60x too slow sits on the empty part of its texture and looks like "the effect never shows".
+
+| Field | Unit |
+|---|---|
+| `UVCONTROL.uv1_offsetAdd` / `uv2_offsetAdd`, `scaleAdd` | per **second** (whole texture = `1.0`); the `Coef` fields multiply every frame |
+| `TRANSFORM3D.translation_velocity` / `rotation_velocity` / `scale_velocity` | per **second**; `_modifier` multiplies every frame |
+| `RIBBONBLADE.contractionSpeed`, `flowSpeed`, `HOMING.turnRate` / `acceleration` | per **second** |
+| `ROTATEANIM`, `SCALEANIM`, `VELOCITY3D.speed` / `gravity` | per **frame** |
+| `SPAWN.revivalLoop` | number of rounds; **`0` = respawns forever**, one-shot effects need `1` |
+| `UVCONTROL` four-value fields | `[U, U random, V, V random]` (index `2` is V, not index `1`) |
 
 ## 3. Verified Recipes
 
@@ -67,7 +81,7 @@ Frames are `60 fps` unless noted. Use the EFX Editor add-on's Field Descriptions
 
 ### Always-On Spinning Armour Mesh (e.g., Head-Mounted Ornament / Clock Hands) `[confirmed in game]`
 - Start from a working always-on armour `.efx`.
-- Use boneless `MESH` entries attached to the head joint; position/orient in game axes (`+X` right, `+Y` up, `+Z` forward); animate rotation with `ROTATEANIM` around model `+Z`.
+- Use boneless `MESH` entries attached to the head joint; position/orient in game axes (`+X` = hunter's left, `+Y` up, `+Z` forward); animate rotation with `ROTATEANIM` around model `+Z`.
 
 ### Body-Attached Flipbook Flame Card `[confirmed in game]`
 - Adapt a vanilla always-on eye-glow entry (e.g., from `<UNPACKED_CHUNKS>/vfx/efx/pl/pl086_0000`) into a `PLANE` fixed to sternum bone `2`.
@@ -89,6 +103,8 @@ Frames are `60 fps` unless noted. Use the EFX Editor add-on's Field Descriptions
 | Finisher / finale burst | `150–260` |
 
 Watch out for inherited growth modifiers (`SCALEANIM`) on copied vanilla glow entries: zero out growth or measure peak size over the entire lifetime.
+
+Size is relative to the weapon: `7–13 cm` flames were invisible on a `2.4 m` greatsword. `[confirmed in game]`
 
 ## 5. Cleanup and Spawn Cost `[confirmed in game]`
 
