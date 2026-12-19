@@ -97,6 +97,7 @@ Always modify weights or minimal vertices on the face `.mod3` only; never distor
 | Character looks angry at rest (mouth corners below center) | Bake author's corner-up morph (`口角上げ`) at `0.7x` into rest shape | `[confirmed in game]` |
 | Always-on cheek blush desired | Bake author's blush overlay/morph softly into face albedo (blurred soft upper edge, e.g. `face + (blush - face) / 3`) | `[confirmed in game]` |
 | Dark ring / shadow bar above eyelid | Lash material glow (`3.5`) reads dark beside face skin (`5.5`), or author painted a lid-shadow band on lashes; raise lash glow to `5.5` or zero that band's alpha | `[confirmed in game]` |
+| Solid grey horizontal bar cutting off the upper iris (ZZZ / Hoyoverse FBX) | Source eye mesh includes separate curved upper-eyelid shadow overlay strips (~1 mm in front of the iris) meant for translucent `multiply` blending; MHW's opaque `PL_Mt` draws them solid grey and hides upper eye highlights. Delete those shadow-strip mesh islands before export | `[confirmed in game]` |
 | Speckles / dots on eyes, lids, or mouth with DLSS off | Soft alpha (`1..254`) dithers without TAA/DLSS; convert to format 9 hard alpha (`0.5` cut per mip) or bake soft eye-shade into opaque skin (see [mhw-textures-paint](../mhw-textures-paint/SKILL.md)) | `[confirmed in game]` |
 
 ## 6. Face Diagnostic and Verification Procedure
