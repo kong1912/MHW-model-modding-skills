@@ -166,6 +166,22 @@ def run(n,cls,name,wk):
     P("\n## 10. EFFECT FILES used by the tables/shells above (weapon-specific ones; shared cm/ files are listed by name only)")
     P("shared: "+", ".join(sorted(z for z in used if not z.startswith("wp"))))
     for z in sorted(z for z in used if z.startswith("wp")): P(f"\n### {z} (used by {used[z]} records)"); P(efx(z))
+    P("\n## 11. WHICH PART OF A FILE EACH RECORD PLAYS (EFXSubIndex = bit mask of entry lists stored in the efx; -1 = no bit given)")
+    tabs=[main]+[p for p in sorted(glob.glob(rf"{G}\wp\{cls}\epv\*.epv3")+glob.glob(rf"{G}\wp\{cls}\*\epv\*.epv3")+(glob.glob(rf"{G}\wp\mus\**\*.epv3",recursive=True) if cls=="rod" else [])) if p!=main]; lists={}
+    for p in tabs:
+        for g in tab(p).groups:
+            for i,r in enumerate(g.records):
+                sub=r.parameterBlock1.EFXSubIndex+r.parameterBlock1.EFXSubIndex2
+                q=[(short(z),sub[k]) for k,z in enumerate(r.packed_path[:4]) if z and short(z).startswith("wp")]
+                for z,_ in q:
+                    if z not in lists:
+                        try:
+                            d=efx_deep.load(G+"\\vfx\\efx\\"+z.replace("/","\\")+".efx"); lists[z]=[(x["type"],[d["entries"][e]["label"] for e in x["entries"] if e<len(d["entries"])]) for x in d["subselect"]]
+                        except Exception: lists[z]=None
+                q=[(z,b) for z,b in q if lists[z] or b not in(-1,0)]
+                if q: P(f"{os.path.basename(p)[:-5]} G{g.groupID} R{i}: "+"; ".join(f"{z} bit {b}" for z,b in q))
+    for z in sorted(lists):
+        if lists[z]: P(f"lists in {z}: "+" | ".join(f"bit {b}: {', '.join(e)}" for b,e in lists[z]))
     extra=[]
     for d in (f"wp/wp{n}*",f"wp_TU/wp{n}*")+(("wp/wbc","wp/bgn_ex") if cls in("hbg","lbg") else ()):
         for q in glob.glob(G+"/vfx/efx/"+d+"/*.efx"):

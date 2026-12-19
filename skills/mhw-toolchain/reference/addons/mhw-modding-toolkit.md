@@ -8,7 +8,7 @@ Complete source-verified reference for **Modding Toolkit** (`modding_toolkit`), 
 |---|---|
 | **Addon Name (`bl_info`)** | `Modding Toolkit` (package `modding_toolkit`) |
 | **Author** | **Dimcirui** |
-| **Version** | `2.10.0` (full source read); `2.15.1` changes in [Section 6](#6-changes-up-to-2151-2026-12) |
+| **Version** | `2.10.0` (full source read); `2.15.2` changes & live checks in [Section 6](#6-changes-up-to-2152-2026-12) |
 | **Canonical Repository** | `https://github.com/Dimcirui/Modding-Toolkit` |
 | **License** | **GNU GPL v3.0** (source `.py` & author JSON presets); bundled Capcom reference skeletons/blank templates under `assets/` are excluded (`NOTICE.md`); bundles MIT `texconv.dll` (`matyalatte/Texconv-Custom-DLL`) and `GDeflateWrapper.dll` |
 | **UI Locations** | `3D View > Sidebar > MOD Toolkit` (`MHW_PT_main`, `MHW_PT_personal_tools`, `MHW_PT_preset_editor_top`), `Image Editor > Sidebar > MOD Toolkit` (`MT_PT_TexConvert`), `Shader Node Editor > Sidebar > MOD Toolkit` (`NODE_PT_mtk_packed_shader`) |
@@ -117,18 +117,19 @@ Complete source-verified reference for **Modding Toolkit** (`modding_toolkit`), 
    - **Blender < 4.0**: Packed shader UI (`mtk.*`) is automatically disabled (`HAS_NODE_PANELS` / `HAS_NODE_INTERFACE` gate).
 7. **Dialog Operators in Headless Mode**: `mhwi.auto_create_chains`, `mhwi.add_facial_bones`, `mhwi.split_physics_bones`, and `mhwi.set_mesh_display_condition` all implement `invoke()` popups — always pass `'EXEC_DEFAULT'` when scripting under `blender -b`.
 
-## 6. Changes up to 2.15.1 (2026-12)
+## 6. Changes up to 2.15.2 (2026-12)
 
-Checked against the `2.15.1` release (GitHub `main`, 2026-12-18). The MHWI section is otherwise unchanged since `2.10`. Tags: `[measured]` = seen in the add-on source; `[untested]` = not yet tried on an MHW build.
+Checked against the `2.15.2` release (GitHub `main`, 2026-12-19) and live-tested on an MHWI character build (`pl029_0101` Death Garon α+ HelmFace). The MHWI section is otherwise unchanged since `2.10`. Tags: `[confirmed in game]` = verified live in MHW: Iceborne; `[measured]` = seen in source or binary output; `[untested]` = not yet tried on an MHW build.
 
 | Change | What it means for MHW work | Tag |
 |---|---|---|
 | **Simplify Chains** (`mhw.general_tools(action='SIMPLIFY_CHAIN')`) keeps weight gradients | Pairs bones along each chain and merges their weights without flattening the soft falloff; unweighted tail bones are skipped | `[untested]` |
 | **Split Chain** (`mhw.general_tools(action='SPLIT_CHAIN')`, added 12-09) | Active chain = the one to remove; select exactly two other chain heads. Its weights are split 50/50 onto those two chains bone by bone (overflow to the last bone), then the active chain is deleted. Useful for removing a middle skirt/hair chain without leaving a hole | `[measured]` source, `[untested]` in game |
-| **DDS sRGB brightness fix** | Converted colour textures no longer come out too dark/bright from a wrong sRGB tag; the converter shows what AUTO resolved to (sRGB vs linear) | `[untested]` |
-| **Mip chains stop at 8 px** | The converter ends mips at a short side of 8 (vanilla Wilds/Onimusha style). MHW effect textures were proven with **full** mip chains; whether 8 px stops are fine in MHW is unknown, so keep full chains for effect `.tex` until tested | `[untested]` |
+| **DDS sRGB brightness fix** | Converted `_BML` colour textures export cleanly as BC7 sRGB (`fmt=31`) and `_NM`/`_RMT` as BC7 linear (`fmt=30`); character brightness looked clean in game | `[confirmed in game]` (character models) |
+| **Mip chains stop at 8 px** | Converter ends mips at `8×8` (`2048→9 mips`, `1024→8`, `512→7`). Character armor/face textures looked clean in game; keep **full** mip chains (vanilla `.tex` template) for MHW VFX `.tex` files until tested on effects | `[confirmed in game]` (characters), `[untested]` (VFX) |
 | **Non-ASCII name cleanup** | New panel lists and renames non-ASCII bone and vertex-group names (common in MMD sources) | `[untested]` on MHW |
-| **One A-to-T-Pose button** | One button levels the arms into a T-pose for any source (MMD A-pose or REE) | `[untested]` on MHW |
-| **MRL3 Generator material ticks** | You can tick which materials to regenerate, so a fixed material is not overwritten | `[untested]` |
+| **One A-to-T-Pose button** (`2.14.1` no-middle-finger fix) | One button levels the arms into a T-pose for any source (MMD A-pose or REE) | `[untested]` on MHW |
+| **MRL3 Generator material ticks (`generate`) + slug-collision fix** | **Bug in `2.15.2` on MHWI:** calling `mrl3_gen_process` a second time with only a subset of materials ticked (`generate = True`) **appended** a duplicate `Mrl3 Material NN` object instead of replacing the existing one, causing MHW Model Editor export to fail with `Multiple Same Materials`. Delete the old material object first or regenerate into a fresh `.mrl3` collection | `[measured]` |
+| **VRChat / Unity source resolver (`2.15.1`–`2.15.2`)** | Reads Unity project roots (`Assets`, skipping `Library`), honours `.prefab` material overrides, suggests nearby `.unitypackage`/folders by GUID, and reconnects single-match missing images by filename. Useful as a Blender import-prep step for VRChat avatars before running the MHWI pipeline | `[untested]` on MHW |
 
-**Not for MHW:** Quick Make, PhysBones/rigid bodies to chains, Fit Colliders, the new pose/pre-export checks and lilToon are **Wilds/RE only** in `2.15.1`.
+**Not for MHW:** Quick Make, PhysBones/rigid bodies to chains, Fit Colliders, the new pose/pre-export checks and lilToon are **Wilds/RE only** in `2.15.2`.
