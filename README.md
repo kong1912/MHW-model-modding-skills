@@ -88,6 +88,7 @@ All 4 scripts live in [scripts/](scripts/README.md) and require only Python 3 (z
 | [scripts/slot_relocate.py](scripts/slot_relocate.py) | Relocate any HelmFace character mod `.zip` or `nativePC/` dir from `pl<SRC>` to `pl<DST>` with neutralized `.evhl` and full 5-piece `.ctc`/`.ccl` coverage |
 | [scripts/mod_verify.py](scripts/mod_verify.py) | Validate any MHW mod `.zip` or `nativePC/` dir (MOD3/MRL3/CTC/CCL/TEX/EVHL headers, exact lengths, texture paths, and cross-piece PartPhysics bone-ID collisions) |
 | [scripts/evhl_neutralize.py](scripts/evhl_neutralize.py) | Inspect or neutralize `.evhl` face scale (`0x0C` -> `(1, 1, 1)`) and visibility flag (`0x26` -> `1`) |
+| [scripts/weapon_effect_map/](scripts/weapon_effect_map/) | Read out which effects every weapon move, projectile and table plays (source of the [weapon effect maps](skills/mhw-effects/reference/weapon-maps/README.md)) |
 
 See [scripts/README.md](scripts/README.md) for full command-line examples.
 

@@ -21,8 +21,9 @@ none of their techniques were re-tested in game for this note.
 - `G2500` (bone 200, `wp03_000`) = blade trail. `G2001` R0-2 = spirit gauge white / yellow / red. `G2002`-`G2004`, `G2006`, `G2012` = spirit moves.
 - Local weapon table (`wp/swo/<id>/epv/<id>.epv3`): group `110` = always on while drawn (M2 wings, M3 blade glow); group `900` = sheathe.
 - Iai Spirit Slash's delayed follow-up cuts are **shells** (`hm/wp/wp03/shell/data/iaikijin_delay_hit_*.shlp`, also `iaigiri`,
-  `mikiri`, `finish_delay_hit_*`). The shell binaries hold no plain-text paths; M5 replaced them (1904 B vs vanilla 1872 B) and ships
-  its own `.epv3`/`.efx` next to them. Shell format not decoded. `[measured, format unknown]`
+  `mikiri`, `finish_delay_hit_*`). Vanilla leaves every effect slot in these shells empty; M5 replaced the files (1904 B vs vanilla 1872 B) and ships
+  its own `.epv3`/`.efx` next to them, so the extra bytes fit a table path in a slot. `.shlp` is encrypted, not plain; layout in
+  [anim-fx-vis.md](../../mhw-file-formats/reference/anim-fx-vis.md). `[measured]` (vanilla slots), `[untested]` (M5's slot)
 - The pink/red straight lines on every hit are shared hit marks: `common/epv/cm_hitmark.epv3` `G2000` -> `vfx/efx/cm/cm_all/hit/cm_slash_000/001`
   (slot colour 252,155,155). No per-weapon route; M4 restyles them for every weapon.
 
@@ -42,7 +43,7 @@ none of their techniques were re-tested in game for this note.
   - M1 big cut: 10 crescent "rift" pieces (6 m x 3.5 m flat bands ~1.2 m tall, 850-3060 verts), the SAME mesh repeated as 10 material
     layers: dark base (`emissiveColorRate` 1), void 15, glow 7, liang 20, liangadd 24, rim 45, airflow 55, stars 150, void-light 180,
     and a **negative emissive layer (-25)** for depth. All spawn at delay 26 placed 3 m in front, 1.36 m up; lives 39-50 frames so the
-    pieces vanish one after another. `UVCONTROL` scrolls the textures (`uv1_offsetAdd` 0.1-3.0 per frame, `uv1_scale` 4-12 tiling).
+    pieces vanish one after another. `UVCONTROL` scrolls the textures (`uv1_offsetAdd` 0.1-3.0 per second, `uv1_scale` 4-12 tiling).
     Timeline: charge star 0-36 -> flash at the hands 3-23 -> rifts 26-76 + glass shard planes 28-45 -> star burst 49.
   - M3 always-on: 12 flowing ribbon/curl meshes (0.3-4 m) around the blade with `emissiveColorRate` 200-10000 (bloom) and
     alpha-gradient masks (`u*ba` textures) that fade the mesh ends; base/alpha/emissive texture per mesh.

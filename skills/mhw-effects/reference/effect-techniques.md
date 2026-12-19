@@ -17,7 +17,7 @@ Use this page for the **look** (layers, textures, timing, animation). Use [SKILL
 | Stack thin layers instead of one wide strip | 3–5 `RIBBONBLADE` (or `MESH`) layers on the same bone: edge, core, tint, dark rim, sparkle. Thin widths (~25) with fast snap-back (`contractionSpeed` 250–1500) | `[untested]` |
 | Bright core | Additive (`blendStateType 2`), high emissive (100–250) | `[untested]` |
 | Tint layer | Low emissive (~10), wider, carries the theme colour | `[untested]` |
-| **Dark rim / depth layer** | A layer with **negative emissive** (-6 on trails, -25 on big mesh pieces) draws darker than the scene and gives contrast in bright areas | `[untested]` |
+| **Dark rim / depth layer** | A layer with **negative emissive** (-6 on trails, -25 on big mesh pieces) draws darker than the scene and gives contrast in bright areas. Keep it additive like the studied mods: our one try with alpha blend (`blendStateType 1`) and a dark colour drew a solid black band in game | `[untested]` |
 | Same mesh, many materials | Repeat one effect mesh as several entries, each with a different material and emissive rate (1, 7, 15, 20, 45, 150...), so glow, void, rim and sparkle sit on one shape | `[untested]` |
 | Sparkle dust | Hundreds of tiny particles (5–20 cm, high brightness) around the main shape; tiny is fine because there are many | `[untested]` |
 
@@ -46,7 +46,7 @@ Use this page for the **look** (layers, textures, timing, animation). Use [SKILL
 
 | Technique | How | Tag |
 |---|---|---|
-| Scrolling textures | `UVCONTROL` offset per frame (`0.1–3.0`) with tiling (`4–12`) makes flowing energy on a still mesh | `[untested]` |
+| Scrolling textures | `UVCONTROL` `uv1_offsetAdd` `0.1–3.0` per **second** with tiling (`4–12`) makes flowing energy on a still mesh | `[untested]` |
 | Effect meshes for big shapes | Big moves are `MESH` pieces (crescent bands, rings, plates), with billboards only as accents | `[untested]` |
 | Reuse vanilla effect meshes | Barriers, floating stones, discs from vanilla `vfx/mod` can be reused instead of modelling | `[untested]` |
 | Cut lines | Many thin `RIBBON`s (width ~5, emissive ~100) plus one long thin refraction plane | `[untested]` |

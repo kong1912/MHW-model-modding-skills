@@ -37,6 +37,12 @@ Rejected hypotheses are preserved deliberately—they represent real wasted test
 | Flames/trail invisible after "spreading them out" | Same spawn count spread over a wider band, or particles too small for the weapon | Compare particle size with weapon length | Keep spawn tight or raise count; scale to the weapon | `[confirmed in game]` |
 | Weapon turns into a checkerboard after moving it to another weapon number | Zip used the slot's vanilla `.mrl3` / number-named texture folder | Check `.mrl3` and texture paths for the old number | Ship own `.mrl3` + number-free texture folder | `[confirmed in game]` |
 
+| Own `MESH` effect draws a vanilla picture, looks flat | Pasted entry kept its `MATERIAL` block, which overrides the mesh's own `.mrl3` | List the entry's blocks | Delete the `MATERIAL` block from the pasted entry | `[measured]` |
+| Scrolling or sweeping texture never appears | `UVCONTROL.offsetAdd` was set as if it were per frame (it is per second) and life ended on the empty half | Compare `offsetAdd x life / 60` with the sweep you need | Multiply the speed by 60, or shorten the sweep | `[measured]` |
+| Slash shapes look like still pictures popping in | Crescents drawn as camera-facing sprites that only fade | Step through a clip | Use ribbons or `MESH` pieces with a texture sweep and staggered starts | `[confirmed in game]` |
+| Trail is a solid black or opaque band | Dark layer used alpha blend with a dark colour (negative emissive does not save it) | Check `blendStateType` of each trail layer | Use additive layers only, thin and bright | `[confirmed in game]` |
+| Impact lost its punch after silencing vanilla entries | The screen blur (`PTBEHAVIOR`) and `REFRACTION` entries were taken off the play list too | Compare the play list with vanilla | Keep those entries, silence only the sprites and ribbons | `[measured]` |
+
 ## 2. Rejected Guesses (Do Not Repeat)
 
 - **"Files can't snap an effect to the ground"**: false. Vanilla dust `.efx` already contain a ground-finder raycast part; copying it put the Insect Glaive vault circle on the terrain. Search vanilla for a mechanism before saying impossible. `[confirmed in game]`

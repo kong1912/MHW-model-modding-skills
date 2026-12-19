@@ -103,3 +103,22 @@ python scripts/evhl_neutralize.py f_helm011_0001.evhl -o f_helm011_0001_neutral.
 # Neutralize in place
 python scripts/evhl_neutralize.py --in-place nativePC/pl/f_equip/pl011_0001/helm/mod/f_helm011_0001.evhl
 ```
+
+---
+
+## 5. `weapon_effect_map/` — Vanilla Weapon Effect Facts
+
+Writes one text file per weapon class: call table x animation calls x move names x shells x effect contents. It is the raw source of [weapon-maps](../skills/mhw-effects/reference/weapon-maps/README.md). Read-only on the game files. Unlike the scripts above it needs the [MHW EFX Editor](../skills/mhw-toolchain/reference/addons/mhw-efx-editor.md) add-on folder (its pure-Python part, no Blender) and the published `.shlp` key.
+
+```bash
+export MHW_SHLP_KEY="..."        # ".shlp" key from Synthlight/MHW-Editor, MHW-Template/EncryptionKeys.cs
+python scripts/weapon_effect_map/build.py ./raw <UNPACKED_CHUNKS> <EFX_EDITOR_FOLDER> Player-Weapon-Action-IDs.md
+
+# Single files (set MHW_EFX_EDITOR to the add-on folder first)
+python scripts/weapon_effect_map/efx_deep.py dump some.efx
+python scripts/weapon_effect_map/efx_deep.py diff vanilla.efx edited.efx
+python scripts/weapon_effect_map/epv_deep.py dump hm_wp03.epv3
+python scripts/weapon_effect_map/vp_calls.py w03_00.lmt
+python scripts/weapon_effect_map/xfs_read.py wp03_action.fsm
+python scripts/weapon_effect_map/shlp_read.py bow_01_normal_1.shlp
+```
