@@ -36,6 +36,7 @@ Frames are `60 fps` unless noted. Use the EFX Editor add-on's Field Descriptions
 | `UVSEQUENCE.loopingMode` / `loopingOrientation` | `1` / `0` = steady sequential loop; `42` / `3` = play once + random flips/orientation | `[confirmed in game]` |
 | `UVSEQUENCE.playSpeed` | `1.0` = 30 flipbook frames per second (verified from in-game video) | `[measured]` |
 | `MESH` `tracking_flags = 4` | Billboard/camera-facing mode (flat discs vanish edge-on unless set) | `[confirmed in game]` |
+| `MESH` `tracking_flags = 6` | Mesh follows the bone position but **not** its rotation (wiki EFX-Effect-Editing) | `[untested]` |
 | `MESH` colour / material | `mod3Path` for mesh; texture slots named `slotpath_<set>_<hash>`; `BOOL` fields use `bool_value` | `[measured]` |
 | Add-on array fields | `INT3` / `FLOAT6` properties must be written via `int3_value` / `float6_value` (writing generic fields silently leaves spread/position unchanged) | `[confirmed in game]` |
 
@@ -89,6 +90,8 @@ Frames are `60 fps` unless noted. Use the EFX Editor add-on's Field Descriptions
 | Finisher / finale burst | `150–260` |
 
 Watch out for inherited growth modifiers (`SCALEANIM`) on copied vanilla glow entries: zero out growth or measure peak size over the entire lifetime.
+
+Size is relative to the weapon: `7–13 cm` flames were invisible on a `2.4 m` greatsword. `[confirmed in game]`
 
 ## 5. Cleanup and Spawn Cost `[confirmed in game]`
 
