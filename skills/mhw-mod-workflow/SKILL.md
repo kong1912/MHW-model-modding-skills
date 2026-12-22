@@ -80,6 +80,8 @@ Related skills:
    4. Render whole-body idle + posed views (front/side/back) plus close-ups of every modified area with nothing hidden.
 6. **Keep `.mod3` physics bones and `.ctc` rest frames synchronized.** Moving chained physics bone positions in a `.mod3` without recomputing the matching `.ctc` node rest-frame matrices causes the in-game solver to snap joints back and tear cloth `[confirmed in game]`. Either edit vertices only, or update bone positions and `.ctc` node matrices together.
 7. **Make patch pipelines idempotent.** Always recompute in-place binary patches from immutable `.bak` originals (and exclude `.bak*` files during zip packaging) so repeated runs never double-apply offsets or overwrite prior fixes (also in `cece8258/mhwi-modding (MIT)` `[measured]`).
+8. **Weapon ports: align to the vanilla weapon, never by eye.** Import the slot's vanilla weapon `.mod3` beside the custom mesh and match the handle centre line, the guard, both hand-contact zones and the tip bone (`200`). Grip shifts guessed by eye pull the second hand off the handle `[confirmed in game]` (Long Sword, Sword and Shield).
+9. **Rigid (non-folding) Heavy Bowgun.** Weighting the whole Heavy Bowgun mesh 100% to the weapon root bone removes the bent, folded look when sheathed. Tell the owner the trade-off first: the gun still follows the vanilla back-sheathe bone angle, so it may sit at a slightly odd angle on the back `[confirmed in game]`.
 
 ---
 
