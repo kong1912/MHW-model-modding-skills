@@ -46,7 +46,8 @@ Related skills:
 1. **Clarify intent before touching files.** Distinguish a question ("is this expected?"), an audit/list request, a design option comparison, and an actual build/fix request. Do not build when only an answer or option list was requested.
 2. **Inventory source presets first.** For any outfit variant (coat off, hat off, alternate palette), inspect the source asset's built-in morphs, material/UV toggles, alternate textures, and mesh groups before hand-editing geometry `[confirmed in game]`. Rebuilding a variant manually often re-solves problems the source author already handled.
 3. **Identify target slot and dependencies.** Confirm the target armor folder (`plNNN_MMMM`, looked up via [armor_id_lookup.py](../../scripts/armor_id_lookup.py)), required runtime plugins (Stracker's Loader, HelmFace, PartPhysics), and any installed mods sharing the same armor slot or texture paths.
-4. **Preserve author proportions.** Do not alter a model's original sculpted shapes as a workaround for a rigging, weight, or physics fault; restoring the original shape is a valid diagnostic test `[confirmed in game]` (also documented in `cece8258/mhwi-modding (MIT)`).
+4. **Game rips from HJT Studio** (`.fbx` / `.uemodel` packs): follow [reference/hjtstudio-sources.md](reference/hjtstudio-sources.md) for import, the hidden stencil/outline meshes that must be deleted, and which textures never go into MHW slots.
+5. **Preserve author proportions.** Do not alter a model's original sculpted shapes as a workaround for a rigging, weight, or physics fault; restoring the original shape is a valid diagnostic test `[confirmed in game]` (also documented in `cece8258/mhwi-modding (MIT)`).
 
 ---
 

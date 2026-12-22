@@ -55,6 +55,7 @@ Related topic skills: `mhw-faces`, `mhw-textures-paint`, `mhw-physics`, `mhw-eff
 | Offline preview shows wrong colours (lining over outside) | Preview renderer drew two-sided while MHW culls backfaces | Render with per-material backface culling enabled | Enable backface culling in preview scripts | Debugging texture paths (already matched) | `[measured]` |
 | Offline preview renders another character's textures | Preview material cache keyed by material name without texture folder | Diff preview texture against zip contents | Include texture directory in cache key | — | `[measured]` |
 | Anime colour LUT looks washed out / way too bright at night | Lift applied in display space onto log-scaled LUT input (~17x amplification in darks) | Compare LUT dark entries against identity LUT | Grade LUT without display-space lift | — | `[measured]` |
+| Stylized hair looks dark, patchy or broken across strands (Unreal / WuWa port) | Source `_HN` hair direction map used as the normal map; it is not a tangent-space BC5 `_NM` | Check the hair `.mrl3` normal slot for a `_HN` texture | Remove `_HN`; flat neutral normal + clean smooth vertex normals ([mhw-textures-paint](../../mhw-textures-paint/SKILL.md) §7) | Repainting the albedo | `[confirmed in game]` |
 
 ---
 

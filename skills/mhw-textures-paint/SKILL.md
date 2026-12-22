@@ -100,6 +100,7 @@ Full 20-step workflow: [reference/blocky-fix-procedure.md](reference/blocky-fix-
 2. **Fixes by case**: Restore author custom normals (with pose-rotation correction), weld split normals across UV seams on skin/arms, recompute corner-angle-weighted normals on split-quad legs, and re-orthogonalize tangents `[confirmed in game]`.
 3. **Respect anime flat-face custom normals**: Stylized face custom normals are intentionally flattened toward the front; clearing them makes faces overly 3D/harsh. Judge face normals by local neighbor-angle smoothness rather than deviation from raw geometric normals `[measured]` (credit `cece8258/mhwi-modding (MIT)`).
 4. **Judge textured before/after**: If a grey-render normal gain is invisible on textured dark/painted hair in game, skip the build `[measured]`.
+5. **Drop Unreal `_HN` hair maps**: Unreal character packs (e.g. Wuthering Waves `.uemodel`) ship `_HN` hair direction/anisotropy maps that are not MHW tangent-space BC5 `_NM` maps. In MHW's normal slot they draw dark patchy bands across the strands; leave them out and use a flat neutral normal plus clean smooth vertex normals `[confirmed in game]`. Other engine traps: [mhw-mod-workflow/reference/hjtstudio-sources.md](../mhw-mod-workflow/reference/hjtstudio-sources.md).
 
 ## 8. Fitting External Repaints and Review Hygiene
 
