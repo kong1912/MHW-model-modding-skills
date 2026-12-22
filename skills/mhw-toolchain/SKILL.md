@@ -119,6 +119,7 @@ except RuntimeError:
 2. **Build zips in Python `zipfile` with fresh string paths or `ZipInfo`.** Reusing a `ZipInfo` read from another `ZipFile` corrupts entries (`Bad CRC` / overlapped data). Always re-open the finished zip and verify per-entry hashes `[measured]`.
 3. **Never edit `.efx` bytes by hand.** Always script `.efx` changes through the EFX Editor add-on in headless Blender (see [mhw-effects](../mhw-effects/SKILL.md)).
 4. **Always inspect packaged outputs.** Run [mod_verify.py](../../scripts/mod_verify.py) on the final `.zip` before installation.
+5. **FFmpeg 8 frame extraction:** FFmpeg 8 rejects the old `-vsync 0`; use `-fps_mode vfr` when cutting frames or contact sheets from gameplay clips `[measured]`.
 
 ---
 
