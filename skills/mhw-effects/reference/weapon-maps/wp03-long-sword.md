@@ -203,7 +203,7 @@ What picks the record (element or similar) is unknown. `_000` = looping flares a
 6. **A new entry must also go into the bit list**, not only the play list, in `_001`, `_002`, `_003`, `_004`, `_050`, `_skill_000`, swo019 and swo020. Otherwise it may not show. `[inferred]`
 7. **Levels 2 and 3 of the Iai Spirit Slash use the same entries.** Yellow and red differ only in the glow colour and the blur; a colour per level needs separate entries or a slot colour per record (R6 and R7 both have 254,129,129 now). `[measured]`
 8. **Duplicate IDs fire together:** 3000 twice (`wp03_005` doubled), 3500 three times (G2005 R0, R3, G2006 R0), 3900 twice. Whether code starts them by ID or by record is unknown. `[measured]` / `[untested]`
-9. **The three gauge files share one mesh**, so a change to `md_wp03_000` changes all levels. `[measured]`
+9. **The three gauge files share one mesh**, so a change to `md_wp03_000` changes all levels. `[measured]` That mesh is a straight strip sized for a vanilla blade, so on a curved or shorter custom sword the gauge glow sticks out past the blade `[confirmed in game]`; give such a sword its own glow mesh cut from its blade.
 10. **The skill aura borrows a Bow mesh** (`md_wp11_000`); do not edit that mesh in place. `[measured]`
 11. **Editing the main table hits every long sword.** All 0x6C numbers are 0; for one weapon, give its sword and scabbard `.evwp` a new number with its own table. `[measured]` / `[inferred]`
 
