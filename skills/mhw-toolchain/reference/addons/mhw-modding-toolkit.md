@@ -8,7 +8,7 @@ Complete source-verified reference for **Modding Toolkit** (`modding_toolkit`), 
 |---|---|
 | **Addon Name (`bl_info`)** | `Modding Toolkit` (package `modding_toolkit`) |
 | **Author** | **Dimcirui** |
-| **Version** | `2.10.0` (full source read); `2.15.2` changes & live checks in [Section 6](#6-changes-up-to-2152-2026-12) |
+| **Version** | `2.10.0` (full source read); `2.15.2` changes & live checks in [Section 6](#6-changes-up-to-2152-2026-12); `2.15.3` face shape keys in [Section 7](#7-face-shape-keys-in-2153) |
 | **Canonical Repository** | `https://github.com/Dimcirui/Modding-Toolkit` |
 | **License** | **GNU GPL v3.0** (source `.py` & author JSON presets); bundled Capcom reference skeletons/blank templates under `assets/` are excluded (`NOTICE.md`); bundles MIT `texconv.dll` (`matyalatte/Texconv-Custom-DLL`) and `GDeflateWrapper.dll` |
 | **UI Locations** | `3D View > Sidebar > MOD Toolkit` (`MHW_PT_main`, `MHW_PT_personal_tools`, `MHW_PT_preset_editor_top`), `Image Editor > Sidebar > MOD Toolkit` (`MT_PT_TexConvert`), `Shader Node Editor > Sidebar > MOD Toolkit` (`NODE_PT_mtk_packed_shader`) |
@@ -133,3 +133,22 @@ Checked against the `2.15.2` release (GitHub `main`, 2026-12-19) and live-tested
 | **VRChat / Unity source resolver (`2.15.1`–`2.15.2`)** | Reads Unity project roots (`Assets`, skipping `Library`), honours `.prefab` material overrides, suggests nearby `.unitypackage`/folders by GUID, and reconnects single-match missing images by filename. Useful as a Blender import-prep step for VRChat avatars before running the MHWI pipeline | `[untested]` on MHW |
 
 **Not for MHW:** Quick Make, PhysBones/rigid bodies to chains, Fit Colliders, the new pose/pre-export checks and lilToon are **Wilds/RE only** in `2.15.2`.
+
+## 7. Face Shape Keys in 2.15.3
+
+`2.15.3` (2026-12-22) lets `mhwi.batch_export` write Blender shape keys into the `.mod3` (an extra `MHWKEYS` block). In game the **ShapeKeySystem-World** plugin reads the hunter's own face animation and moves the shape keys with matching names. Without that plugin the keys do nothing.
+
+**Needs:** the exporter fork [MHW-Model-Editor-ShapeKeys](https://github.com/moon135246/MHW-Model-Editor-ShapeKeys) instead of the normal MHW Model Editor, and the game plugin [ShapeKeySystem-World](https://github.com/moon135246/ShapeKeySystem-World). The fork uses the same folder name as MHW Model Editor, so try it in a separate Blender user folder (`BLENDER_USER_RESOURCES`) and never enable both.
+
+**State:** the plugin moved a HelmFace character's face in game, with keys written by a separate script in the older v1 format `[confirmed in game]`. The toolkit's own export was compared with that script on one character in Blender `5.3.1` headless: `17 of 17` shapes, movement within `0.0008 cm`, same weights, bones and materials `[measured]`. A file exported by the toolkit has not been loaded in the game yet `[untested]`.
+
+| Topic | What to do | Tag |
+|---|---|---|
+| Key names | Use the plugin's names. The toolkit picks a name profile by itself; it knows the MMD names (`あ`, `う`, `ウィンク２`, `じと目`, `怒り`, ...). A game's own names are not recognised (Genshin Impact: `6 of 36`), so rename or rebuild the shapes first | `[measured]` |
+| Left / right | If you have both one-sided keys, leave out the both-sides key of the same movement (`まばたき`, `口角上げ`, `口角下げ`), or it is added twice | `[inferred]` |
+| Key values | Set every key to `0` before the export; a value that is not `0` becomes the resting face | `[measured]` |
+| Outline shell | Give it the same shape keys as the skin under it, or the ink stays behind when the mouth opens | `[measured]` |
+| Eyes | The MMD profile has no gaze key. Iris and pupil still turn with bones `315` / `328`; keep the eye whites 100% on `MhBone_004` | `[confirmed in game]` (whites on the eye bones turned with the gaze and covered the lids) |
+| Format | The toolkit writes `MHWKEYS` v2. Its exporter's guide asks for v1 with plugin `1.0.3`, so use a newer plugin (`1.1.3` was the one used in game) | `[measured]` |
+| Size | Seams get about `2 %` more points than the normal export; positions, UVs and weights stay the same | `[measured]` |
+| Mantles fix | `MOD3_EXPORT_SETTINGS["invisibleMantlesModFix"]` in `games/mhwi/batch_export.py` is still `True`: set it to `False`, or `mod_verify.py` fails on a material that is missing from the `.mrl3` | `[measured]` |
