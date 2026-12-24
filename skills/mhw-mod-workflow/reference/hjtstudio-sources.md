@@ -39,3 +39,27 @@ Never put anime-shader data maps (`_M`, `_A`, `_ID`, `_HM`, `_HET`, `_FTM`, `_Li
 When both an HJT raw rip and an official `.pmx` exist for the same character:
 - **Prefer the HJT rip** for mesh, UVs, textures and outfit topology: original game geometry and cleaner weights, no MMD conversion artefacts `[confirmed in game]` (one ZZZ and one WuWa port).
 - Costs of the rip: stencil / outline / damage cleanup (Section 3) and building physics from scratch. A `.pmx` sometimes carries Japanese facial morphs (`まばたき`, `口角上げ`, vowels) that are useful references for HelmFace face work ([mhw-faces](../../mhw-faces/SKILL.md)) `[measured]`.
+
+## 6. More ZZZ Rip Traps (Miyabi rip, 2026-12-24)
+
+Measured on one Zenless Zone Zero rip (Hoshimi Miyabi, HJT Studio and Gacha Dispenser packs are the same mesh: `27,725` verts / `33,048` tris, same `.mod3` export size, `23/23` shared PNGs pixel-identical). Blender-side checks only; nothing in this section has been looked at in game yet.
+- **Near-black tights:** the body `_D` stores the tights at `RGB ≈ 0–4` because ZZZ colours them with a matcap (`Eff_Matcap_Socks`). In MHW they come out pitch black. Lift that area's brightness in the albedo, or use the official MMD texture (Section 7) `[measured]` `[untested]` in game.
+- **Soft alpha on opaque hair:** bang tips carry soft alpha (`~2 %` of pixels between `32..249`) even on materials that ZZZ draws opaque. Flatten opaque hair / body alpha to `255` before `.tex` conversion, or it dithers with DLSS off ([mhw-textures-paint](../../mhw-textures-paint/SKILL.md) §5) `[measured]`.
+- **Open cloth with `_Cull = 0` (coat and skirt):** ZZZ draws these materials from both sides (`MAT_Unagi_Body_2`). MHW culls back faces, so the inside disappears (or shows the outline shell). Add an inner lining: duplicate the faces that can be seen from behind, flip them, push them about `0.5 mm` inward along seam-welded normals (otherwise the lining cracks at UV seams, up to `1 mm` measured), use a plain colour taken from the cloth (not the outer texture, which would show emblems mirrored) and keep the same weights. Skip parts that already have an inner layer `[measured]` `[untested]` in game. See also [mhw-removable-outfits](../../mhw-removable-outfits/SKILL.md) on inner geometry.
+- **Normal map green channel: do not flip.** ZZZ `_N` and vanilla MHW `_NM` are both green-up: a surface check gave `3 of 3` ZZZ maps and `41 of 42` vanilla armor maps the same way round, and the exported Miyabi body has the same tangent directions as `12` vanilla `.mod3` files. Flipping green presses rope, buttons and folds in instead of out `[measured]` `[untested]` in game. ZZZ blue holds a cavity/AO value; BC5 keeps only red and green, so blue never reaches the game.
+- **RMT blue is translucency in MHW**, not AO: keep it `0` (vanilla body maps: median `0`) `[measured]`.
+- **Faces:** the game FBX's own face shape keys (`41` on Miyabi) are enough to build a HelmFace face with the shared anime-face bones ([mhw-faces](../../mhw-faces/SKILL.md)) `[measured]`. A `.uemodel` face (Unreal rip) has not been tried with that method `[untested]`.
+
+## 7. Optional: Mixing the Rip with an Official MMD `.pmx`
+
+Only when an official `.pmx` exists and the rip has a texture problem. On Miyabi the official MMD model shares the rip's mesh (`0.000 mm` median face / neck / skirt difference) and its `2048×2048` UV layouts (`93.8–99.2 %` identical pixels), so MMD's shaded albedo (e.g. tights) can be dropped onto the rip's UVs with no baking `[measured]`. Check the overlap on your own character before relying on it. The MMD face can serve as a **mesh source** only: it must still be built as a HelmFace face on the game's face bones, because shape keys never reach the game. MMD's `484` bones are over the `255` per-piece cap; the rip's `209` fit `[measured]`.
+
+## 8. Optional Helper: `gacha-setup-mhw`
+
+[`kong1912/gacha-setup-mhw`](https://github.com/kong1912/gacha-setup-mhw) (branch `mhw-workflow`, fork of `PaoloESAN/gacha-setup` v3.9.5) adds an **MHW: Iceborne Mode** that prepares a ZZZ rip in Blender before MHW Model Editor / Modding Toolkit (`bpy.ops.mhw_gacha.run_zzz_mhw_prep`): it really deletes hidden stencil / junk meshes, removes the eyelid shadow strips, strips extra UV layers, adds coat linings, makes outlines and writes a readiness report. Tested headless in Blender `5.3.1` only, and `skills/scripts/mod_verify.py` passed on its test exports `[measured]`. Nothing it makes has been looked at in game `[untested]`.
+
+Limits `[measured]` by reading and running the code:
+- **It stops before the game:** no hunter skeleton, armor piece split, HelmFace face, cloth physics, `.mod3` / `.mrl3` / `.tex` export or zip. Those stay separate steps.
+- **Version `f819df1` has known faults:** one outline thickness for everything, flipped normal maps, RMT blue at full translucency, no lining inside skirts, and ZZZ `Outline` meshes are kept. Use a version that contains `tests/mhw_mode_blender.py`; those faults are fixed there.
+- **After any weight change** (face bones, retarget, cloth chains) run **Sync Outline + Lining Weights**, or the shells slide through the cloth `[inferred]`.
+- Never use the original add-on's Rigify / ExpyKit rigging on an MHW file: keep MHW mode on (`disable_rigging = True`).
