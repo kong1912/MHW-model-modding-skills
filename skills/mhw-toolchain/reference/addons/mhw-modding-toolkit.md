@@ -140,7 +140,7 @@ Checked against the `2.15.2` release (GitHub `main`, 2026-12-19) and live-tested
 
 **Needs:** the exporter fork [MHW-Model-Editor-ShapeKeys](https://github.com/moon135246/MHW-Model-Editor-ShapeKeys) instead of the normal MHW Model Editor, and the game plugin [ShapeKeySystem-World](https://github.com/moon135246/ShapeKeySystem-World). The fork uses the same folder name as MHW Model Editor, so try it in a separate Blender user folder (`BLENDER_USER_RESOURCES`) and never enable both.
 
-**State:** the plugin moved a HelmFace character's face in game, with keys written by a separate script in the older v1 format `[confirmed in game]`. The toolkit's own export was compared with that script on one character in Blender `5.3.1` headless: `17 of 17` shapes, movement within `0.0008 cm`, same weights, bones and materials `[measured]`. A file exported by the toolkit has not been loaded in the game yet `[untested]`.
+**State:** the plugin moved a HelmFace character's face in game, with keys written by a separate script in the older v1 format `[confirmed in game]`. The toolkit's own export was compared with that script on one character in Blender `5.3.1` headless: `17 of 17` shapes, movement within `0.0008 cm`, same weights, bones and materials `[measured]`. A character exported by the toolkit (`MHWKEYS` v2, plugin `1.1.3`) plays in game, with a full blink after its closed shape was corrected in the file `[confirmed in game]`. Building the shapes, eye weights, blink strength: [shape-key faces](../../../mhw-faces/reference/shape-key-faces.md).
 
 | Topic | What to do | Tag |
 |---|---|---|

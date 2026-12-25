@@ -2,7 +2,7 @@
 
 Evidence tags as in [SKILL.md](../SKILL.md). Checked against 12 downloaded characters from 10 games (Section 4), `hjt_fbx_plus` 1.7.1, `hjt_shaders` 1.0.0 and two finished ports (a ZZZ `.fbx` and a WuWa `.uemodel` character). Everything that is not marked `[confirmed in game]` comes from the files or from Blender renders and needs an in-game look before you rely on it.
 
-**Order of work:** read the pack (1) → import (2) → delete hidden layers (3) → textures (4) → rig, split, face, physics, export with the other skills ([mhw-mod-workflow](../SKILL.md)). The `gacha-setup-mhw` add-on (8) does steps 2 to 4 for all ten games; **nothing made with it has been tested in game yet**.
+**Order of work:** read the pack (1) → import (2) → delete hidden layers (3) → textures (4) → rig, split, face, physics, export with the other skills ([mhw-mod-workflow](../SKILL.md)). The `gacha-setup-mhw` add-on (8) does steps 2 to 4 for all ten games, and the [port kit](../../../scripts/hjt_port_kit/README.md) (9) does the whole order in one command. One character made this way (Honkai: Star Rail) has been tested in game.
 
 ## 1. Archive Layout `[measured]`
 
@@ -82,7 +82,7 @@ One Genshin character was taken all the way to a zip that passes `mod_verify.py 
 - **High heels stand below the hunter's floor.** After the skeleton is fitted the soles were `5 cm` too low. Shorten the legs until the soles sit on the floor; do not raise the pelvis.
 - **Long trains sink into the ground.** The hunter's idle pose tips the hips about `8°` back, so cloth that rests `1.8 m` behind the body needs its rest shape raised about `0.15 m` per metre of length. Changing gravity barely moves it.
 - **Face normals of the raw rip are blotchy** without the game's face-shadow shader. Blending them about `90 %` toward the normals of a smooth ellipsoid around the head removed the blotches; keep the mouth inside, the eyes and the face edge unchanged.
-- **Eyes:** weight the eye whites 100% to the head bone. Put only iris, pupil and highlights on the eye bones `315` / `328`, at a share of about `0.4` to `0.5`: the game turns the eye around a point above and in front of an anime iris, and at `0.6` the iris already slid over the lower lid.
+- **Eyes:** weight the eye whites 100% to the head bone. Put only iris, pupil and highlights on the eye bones `315` / `328`, at a share of about `0.3` to `0.5` (`0.3` on the two port-kit characters): the game turns the eye around a point above and in front of an anime iris, and at `0.6` the iris already slid over the lower lid.
 - **Bone budget:** most rips have more than `255` bones, MHW's limit for one armor piece. Split cloth and hair over body, arm, waist and leg.
 - **Preview trap:** outline shells darken the skin in Cycles renders. Set `visible_diffuse = False` on them before judging the face.
 
@@ -94,7 +94,7 @@ Only when an official `.pmx` exists and the rip has a texture problem. On Miyabi
 
 [`kong1912/gacha-setup-mhw`](https://github.com/kong1912/gacha-setup-mhw) (branch `main`, fork of `PaoloESAN/gacha-setup` v3.9.5) adds **MHW: Iceborne Mode**, which does Sections 2 to 4 for a downloaded pack with one command. Install steps, options and limits are in its [MHW guide](https://github.com/kong1912/gacha-setup-mhw/blob/main/MHW_FORK_README.md).
 
-> **Not tested in game yet.** It was checked in Blender `5.3.1` only, by looking at renders of 12 characters from the ten games in Section 4 `[measured]`. Nothing made with it has been seen in Monster Hunter World `[untested]`.
+> **State.** Checked in Blender `5.3.1` by looking at renders of 12 characters from the ten games in Section 4 `[measured]`. One character prepared with it, Sparxie (Honkai: Star Rail), was finished with the port kit (Section 9) and plays in game `[confirmed in game]`. The other games are `[untested]` in game.
 
 ```python
 bpy.ops.mhw_gacha.run_zzz_mhw_prep(          # works for every game, the name is historic
@@ -106,10 +106,28 @@ bpy.ops.mhw_gacha.run_zzz_mhw_prep(          # works for every game, the name is
 
 Give it the pack itself, not a model that is already imported: it reads the material files next to the model. It recognises the game, imports and clears the idle pose, deletes the layers from Section 3 and weapons, cuts single-mesh characters into face / hair / body, lines cloth that is open to the inside, builds outlines and writes `_BML` / `_NM` / `_RMT` as PNG with a list of `TexConv` flags. The report says `FAIL` (wrong), `WARN` (look at it) or `TODO` (a later step does it).
 
-**After it, in this order:** hunter skeleton and T-pose → armor pieces → HelmFace face ([mhw-faces](../../mhw-faces/SKILL.md)) → physics ([mhw-physics](../../mhw-physics/SKILL.md)) → export and `.tex` ([mhw-toolchain](../../mhw-toolchain/SKILL.md)) → `mod_verify.py` → game test. The add-on does none of these.
+**After it, in this order:** hunter skeleton and T-pose → armor pieces → HelmFace face ([mhw-faces](../../mhw-faces/SKILL.md)) → physics ([mhw-physics](../../mhw-physics/SKILL.md)) → export and `.tex` ([mhw-toolchain](../../mhw-toolchain/SKILL.md)) → `mod_verify.py` → game test. The add-on does none of these; the port kit in Section 9 does.
 
 Limits `[measured]`:
 - **After any weight change** (skeleton, face bones, cloth chains) run `bpy.ops.mhw_gacha.sync_face_outline_weights()`, or outlines and linings slide through the cloth `[inferred]`.
 - Large props that belong to an outfit stay in (a `1.8 m` clock on the Punishing: Gray Raven test character): delete them by hand. Glass parts are removed.
 - Miliastra Wonderland, the eleventh game of the original add-on, was not tried `[untested]`.
 - Never use the original add-on's Rigify / ExpyKit rigging on an MHW file: keep MHW mode on (`disable_rigging = True`).
+
+## 9. The Whole Port in One Command: `hjt_port_kit`
+
+[`scripts/hjt_port_kit/`](../../../scripts/hjt_port_kit/README.md) goes from the unpacked model folder to a finished zip and then checks that zip. This is the current method for new HJT ports.
+
+- **One shared script set, one settings file per character** (`chars/<name>.py`: materials, bone names, cloth chains, physics per material, face shapes, eye settings). Do not copy the scripts for a new character: three copies had already drifted apart, and one still checked another character's zip.
+- **Final check on the finished zip**, never on the build folder: mod rules, root bone, closed eyes, and pictures of the face, blink, gaze and motion with the zip's md5 on the sheet.
+- **Face:** the model's own shapes through the ShapeKeySystem-World plugin ([shape-key faces](../../mhw-faces/reference/shape-key-faces.md)).
+
+Per-game facts from the two finished characters `[measured]`:
+
+| | Honkai: Star Rail (Sparxie) | Wuthering Waves (Chisa) |
+|---|---|---|
+| Body bones | `Root_M`, `Spine1_M`, `Chest_M`; `Scapula` = shoulder, `Shoulder` = upper arm, `Toes`, `PinkyFinger` | `Bip001...`; elbow, knee and upper-leg helper bones share their weight between two joints |
+| Eyes | Part of the face mesh: the iris is every face weighted to `eyeEnd_*`; no forward shift | Own material, whites and iris in one mesh: split by colour; iris 3 mm forward |
+| Blink shape | `Eye_Close02`, needs `x1.25` | `E_Close` |
+| Skin and cloth | Share one picture: pick skin faces by colour and give them their own glow | Same |
+| Watch out | Body picture is 4096x2048: make it square first | Physics ids run out: drop every second joint in long chains, let neighbouring back-hair strands share joints |

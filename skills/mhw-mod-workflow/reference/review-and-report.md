@@ -9,6 +9,7 @@ Run every applicable check on the **packaged zip** (not only the intermediate bu
 | Check | Requirement | Tag |
 |---|---|---|
 | Structural & binary check | Run [mod_verify.py](../../../scripts/mod_verify.py) on the final zip: valid magic/lengths for MOD3/MRL3/CTC/CCL/TEX/EVHL, zero cross-piece CTC bone ID collisions, zero missing MRL3 textures, zero stale slot paths, neutralized `.evhl` (`0x0C` scale `1.0`, `0x26` flag `1`). | `[measured]` |
+| Final check (HelmFace characters) | Run [`final_check.sh`](../../../scripts/hjt_port_kit/README.md) on the final zip and look at every picture on the sheet. Compare the md5 on the sheet with the installed file: pictures from a build folder once hid a blink fault that was in the zip. | `[measured]` |
 | Diff discipline | Diff every entry against the previous working zip; only planned files differ. Re-read every entry from the written zip and verify CRC32/MD5 matches build outputs. | `[measured]` |
 | Mesh safety (if `.mod3` changed) | 1) Confirm byte/vertex deltas stay inside planned scope; 2) Verify no cross-piece bone ID collision; 3) Same-skeleton pose test shows `0.0 cm` drift outside edited vertices; 4) Full-body + close-up renders with nothing hidden. | `[confirmed in game]` |
 | Full-body renders | Idle + posed/run views, front / side / back, `>= 1600 px` tall, bright neutral light, game-recipe textures. | `[measured]` |

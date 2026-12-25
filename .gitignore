@@ -46,3 +46,9 @@ nativePC/
 *.zip
 *.7z
 *.rar
+
+# HJT port kit: written by setup.sh, points at local folders
+scripts/hjt_port_kit/machine.json
+*.fcp
+*.fmtc
+motions.json

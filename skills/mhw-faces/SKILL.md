@@ -7,7 +7,7 @@ description: "Building, rigging, and troubleshooting faces on Monster Hunter Wor
 
 Tags: `[confirmed in game]` verified live in Monster Hunter World: Iceborne; `[measured]` measured in binary files, meshes, or renders; `[untested]` inferred or documented from external sources without live verification.
 Paths use universal placeholders: `<MHW_DIR>`, `<WORKSPACE>`, `<UNPACKED_CHUNKS>`, `<MODS_CACHE>`.
-Detailed numbers and case history: [reference/face-values.md](reference/face-values.md), [reference/face-cases.md](reference/face-cases.md).
+Detailed numbers and case history: [reference/face-values.md](reference/face-values.md), [reference/face-cases.md](reference/face-cases.md). **Models that bring their own face shapes (game rips, MMD, VRM): read [reference/shape-key-faces.md](reference/shape-key-faces.md) first**; it plays the author's shapes through a plugin instead of fitting lid and lip bones.
 Related skills: [mhw-textures-paint](../mhw-textures-paint/SKILL.md) (eye/lash texture formats, blush painting, glow, outlines), [mhw-file-formats](../mhw-file-formats/SKILL.md) (`mod3`/`lmt`/`evhl` layouts), [mhw-physics](../mhw-physics/SKILL.md) (bangs over the face), [mhw-troubleshooting](../mhw-troubleshooting/SKILL.md) (symptom table), [mhw-mod-workflow](../mhw-mod-workflow/SKILL.md) (review and packaging).
 Blender add-on guides: [Modding Toolkit](../mhw-toolchain/reference/addons/mhw-modding-toolkit.md) (`mhwi.preprocess_model`, `mhwi.add_facial_bones`, `mhw.mmd_face_weights`), [MHW Anim Tools](../mhw-toolchain/reference/addons/mhw-anim-tools.md) (`pl_face.lmt` inspection/export, Blender 4.5 LTS), [MHW-FreeKinetics](../mhw-toolchain/reference/addons/mhw-freekinetics.md) (`pl_face.lmt` authoring, Blender 4.3–4.4).
 
@@ -15,7 +15,7 @@ Blender add-on guides: [Modding Toolkit](../mhw-toolchain/reference/addons/mhw-m
 
 1. **HelmFace delivery**: Export the custom face/head mesh as the armor slot's `helm` file (`f_helm<NNN>_<NNNN>.mod3`) built on the vanilla 132-bone hunter face armature with `MhBone_003` (neck) at local origin `(0, 0, 0)` `[confirmed in game]`.
 2. **Slot packaging**: Pair the helm `.mod3` with a neutralized target `.evhl` (`0x0C` face scale `(1.0, 1.0, 1.0)`, `0x26` flag `1` — see `../../scripts/evhl_neutralize.py`) and blank helm `.ctc`/`.ccl` files so vanilla helm physics never bleed through. Use `../../scripts/slot_relocate.py` to port a working HelmFace character byte-identically to another armor slot `[confirmed in game]`.
-3. **In-game prerequisites**: Enable **HelmFace**, **PartPhysics**, and a strong-lid **face animation pack** (`pl_face.lmt`); set hunter face to **Preset 7**; equip the target armor helm; and enable only one mod per armor slot at a time `[confirmed in game]`.
+3. **In-game prerequisites** (bone-driven faces; shape-key faces need the plugin instead of the animation pack): Enable **HelmFace**, **PartPhysics**, and a strong-lid **face animation pack** (`pl_face.lmt`); set hunter face to **Preset 7**; equip the target armor helm; and enable only one mod per armor slot at a time `[confirmed in game]`.
 4. **Core facial bone map**:
    - Body anchors: `MhBone_002` (chest), `MhBone_003` (neck, origin), `MhBone_004` (head)
    - Eye sockets: `MhBone_314` (character's left) / `MhBone_327` (character's right)
@@ -91,6 +91,7 @@ Always modify weights or minimal vertices on the face `.mod3` only; never distor
 | Ghost crease line or outer lash spike above closed eye | Set upper-lash weight directly from `author_blink_dz / game_travel`; snap painted crease patch to arc top | `[confirmed in game]` |
 | One eye closes narrower in smiles / guild-card expressions | Equalize left/right lower-lid weights using symmetric `T_LO = 0.00313 * scale` | `[confirmed in game]` |
 | Subtle residual left/right blink asymmetry | Mirror left eyelid weights onto right side (verify no hidden interior face flap gets dragged across the eye) | `[confirmed in game]` |
+| Shape-key face (plugin): eyes do not close, or iris shows through closed lids | Two causes, slider or closed shape: [reference/shape-key-faces.md](reference/shape-key-faces.md) §4 | `[confirmed in game]` |
 | Eyes close too little or over-close | Scale upper-lid bone weights (`321`, `334`) by factor `K` in place (head `MhBone_004` takes the remainder) — first verify `pl_face.lmt` is active | `[measured]` |
 | White dot or diamond over iris when eyes turn | Eye-white sclera sits `0.3–1.0 mm` behind bowl-shaped iris; push **only sclera** vertices back `+3.0 mm` (`+Y` Blender) | `[confirmed in game]` |
 | Fangs hidden behind upper lip or poking through cheeks | Narrow and lower upper teeth (`sx = 0.7`, `dz = +0.006 m`) on teeth moving with mouth-open morph | `[confirmed in game]` |
