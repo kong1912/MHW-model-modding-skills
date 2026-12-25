@@ -1,8 +1,8 @@
 # Helper Scripts
 
-Zero-dependency Python 3 (stdlib-only) CLI utilities for Monster Hunter: World / Iceborne character and armor modding.
+Zero-dependency Python 3 (stdlib-only) CLI utilities (sections 1 to 4) for Monster Hunter: World / Iceborne character and armor modding.
 
-All scripts work on Windows, Linux, and macOS with any standard Python 3.10+ interpreter (no third-party packages required).
+These four work on Windows, Linux, and macOS with any standard Python 3.10+ interpreter (no third-party packages required).
 
 ## Environment Variable
 
@@ -121,4 +121,15 @@ python scripts/weapon_effect_map/epv_deep.py dump hm_wp03.epv3
 python scripts/weapon_effect_map/vp_calls.py w03_00.lmt
 python scripts/weapon_effect_map/xfs_read.py wp03_action.fsm
 python scripts/weapon_effect_map/shlp_read.py bow_01_normal_1.shlp
+```
+
+---
+
+## 6. `hjt_port_kit/` — Game Model to Finished Zip, and the Final Check
+
+One shared script set with one settings file per character, plus `final_check.sh`, which checks any finished HelmFace zip and makes a picture sheet from that zip only. Unlike the scripts above it needs Linux or WSL, Python with `bpy`, and your own unpacked game files. See [hjt_port_kit/README.md](hjt_port_kit/README.md).
+
+```bash
+bash scripts/hjt_port_kit/setup.sh ~/hjt_tools <UNPACKED_CHUNKS>
+bash scripts/hjt_port_kit/final_check.sh "MyMod.zip" ./check_out
 ```

@@ -16,7 +16,7 @@ Built from verified reverse-engineering notes, binary format specifications, and
 | **mhw-toolchain** | Blender headless (`blender -b`) execution, add-on setup, export flags, TexConv sRGB/mip rules, zip integrity, and preview limits | [skills/mhw-toolchain/SKILL.md](skills/mhw-toolchain/SKILL.md) |
 | **mhw-file-formats** | Verified binary layouts & byte offsets for `.mod3`, `.mrl3`, `.tex`, `.ctc`, `.ccl`, `.lmt`, `.efx`, `.evhl`, `armor.am_dat`, `.gmd`, and slot paths | [skills/mhw-file-formats/SKILL.md](skills/mhw-file-formats/SKILL.md) |
 | **mhw-physics** | `.ctc` chain & `.ccl` collider tuning: hybrid skirt weighting, backward-offset thigh capsules, zero-droop chest jiggle, hair chains, and PartPhysics IDs | [skills/mhw-physics/SKILL.md](skills/mhw-physics/SKILL.md) |
-| **mhw-faces** | HelmFace rigging, `pl_face.lmt` facial bone offsets, blink/jaw shape-key-to-bone mapping, sclera/eye fixes, and stylized/MMD face porting | [skills/mhw-faces/SKILL.md](skills/mhw-faces/SKILL.md) |
+| **mhw-faces** | HelmFace rigging, `pl_face.lmt` facial bone offsets, blink/jaw shape-key-to-bone mapping, shape-key faces through ShapeKeySystem-World, sclera/eye fixes, and stylized/MMD face porting | [skills/mhw-faces/SKILL.md](skills/mhw-faces/SKILL.md) |
 | **mhw-textures-paint** | `.tex` / BC7 / BC1 formats, RMT roughness/metallic channels, `.mrl3` shading recipes, blocky-texture fixes, and 3D cel-shaded inverted-hull outlines | [skills/mhw-textures-paint/SKILL.md](skills/mhw-textures-paint/SKILL.md) |
 | **mhw-removable-outfits** | 5-piece armor slot budgeting, removable coats/accessories, phase-locked cross-piece physics sync, and multi-variant packaging checks | [skills/mhw-removable-outfits/SKILL.md](skills/mhw-removable-outfits/SKILL.md) |
 | **mhw-effects** | `.efx` and `.epv` weapon/aura VFX workflows through EFX Editor, TIML/ribbon rules, and safe non-destructive editing | [skills/mhw-effects/SKILL.md](skills/mhw-effects/SKILL.md) |
@@ -80,7 +80,7 @@ cp -r MHW-model-modding-skills/skills/* ~/.agents/skills/
 
 ## Portable Helper Scripts
 
-All 4 scripts live in [scripts/](scripts/README.md) and require only Python 3 (zero third-party dependencies):
+The 4 single-file scripts in [scripts/](scripts/README.md) require only Python 3 (zero third-party dependencies). The two folders have their own requirements:
 
 | Script | Purpose |
 |---|---|
@@ -88,6 +88,7 @@ All 4 scripts live in [scripts/](scripts/README.md) and require only Python 3 (z
 | [scripts/slot_relocate.py](scripts/slot_relocate.py) | Relocate any HelmFace character mod `.zip` or `nativePC/` dir from `pl<SRC>` to `pl<DST>` with neutralized `.evhl` and full 5-piece `.ctc`/`.ccl` coverage |
 | [scripts/mod_verify.py](scripts/mod_verify.py) | Validate any MHW mod `.zip` or `nativePC/` dir (MOD3/MRL3/CTC/CCL/TEX/EVHL headers, exact lengths, texture paths, and cross-piece PartPhysics bone-ID collisions) |
 | [scripts/evhl_neutralize.py](scripts/evhl_neutralize.py) | Inspect or neutralize `.evhl` face scale (`0x0C` -> `(1, 1, 1)`) and visibility flag (`0x26` -> `1`) |
+| [scripts/hjt_port_kit/](scripts/hjt_port_kit/README.md) | Port a downloaded game model to a finished HelmFace zip with one settings file per character, and check any finished HelmFace zip (rules, closed eyes, pictures). Needs `bpy` on Linux / WSL |
 | [scripts/weapon_effect_map/](scripts/weapon_effect_map/) | Read out which effects every weapon move, projectile and table plays (source of the [weapon effect maps](skills/mhw-effects/reference/weapon-maps/README.md)) |
 
 See [scripts/README.md](scripts/README.md) for full command-line examples.
@@ -134,5 +135,5 @@ Every technical rule, offset, and tuning recipe across the skills carries an exp
 
 ## License & Attribution
 
-- Licensed under the **MIT License** — see [LICENSE](LICENSE).
+- Licensed under the **MIT License** — see [LICENSE](LICENSE). Exception: three files in `scripts/hjt_port_kit/check/` are GPL-3.0, see [ATTRIBUTION.md](ATTRIBUTION.md).
 - Incorporates and builds upon selected reverse-engineering notes and techniques from [cece8258/mhwi-modding](https://github.com/cece8258/mhwi-modding) (MIT License) alongside community MHW modding tools. See [ATTRIBUTION.md](ATTRIBUTION.md) for full details and notices.

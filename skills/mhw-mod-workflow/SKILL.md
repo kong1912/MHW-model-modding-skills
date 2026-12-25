@@ -46,7 +46,7 @@ Related skills:
 1. **Clarify intent before touching files.** Distinguish a question ("is this expected?"), an audit/list request, a design option comparison, and an actual build/fix request. Do not build when only an answer or option list was requested.
 2. **Inventory source presets first.** For any outfit variant (coat off, hat off, alternate palette), inspect the source asset's built-in morphs, material/UV toggles, alternate textures, and mesh groups before hand-editing geometry `[confirmed in game]`. Rebuilding a variant manually often re-solves problems the source author already handled.
 3. **Identify target slot and dependencies.** Confirm the target armor folder (`plNNN_MMMM`, looked up via [armor_id_lookup.py](../../scripts/armor_id_lookup.py)), required runtime plugins (Stracker's Loader, HelmFace, PartPhysics), and any installed mods sharing the same armor slot or texture paths.
-4. **Game rips from HJT Studio** (`.fbx` / `.uemodel` packs): follow [reference/hjtstudio-sources.md](reference/hjtstudio-sources.md) for import, the hidden stencil/outline meshes that must be deleted, and which textures never go into MHW slots.
+4. **Game rips from HJT Studio** (`.fbx` / `.uemodel` packs): follow [reference/hjtstudio-sources.md](reference/hjtstudio-sources.md) for import, the hidden stencil/outline meshes that must be deleted, and which textures never go into MHW slots. New ports use the [port kit](../../scripts/hjt_port_kit/README.md).
 5. **Preserve author proportions.** Do not alter a model's original sculpted shapes as a workaround for a rigging, weight, or physics fault; restoring the original shape is a valid diagnostic test `[confirmed in game]` (also documented in `cece8258/mhwi-modding (MIT)`).
 
 ---
@@ -97,7 +97,7 @@ Full checklist and report template: [reference/review-and-report.md](reference/r
    - **Check faces across all expression categories** — rest, full blink, half-blink, sleep, smile, angry, and Guild Card poses (see [mhw-faces](../mhw-faces/SKILL.md)).
    - **Judge cloth and skirts on settled poses**, not initial drop frames.
 3. **Run offline physics & orphan checks (respecting simulator limits).** For cloth/hair/chest mods, run [mhw-physics-preview](https://github.com/kong1912/mhw-physics-preview) (`pp_orphans.py` to catch unchained weighted physics bones, and `pp_sim.py` or the Blender add-on for relative A/B motion previews). Offline simulators are relative A/B checks, not Capcom's exact solver — never promise an in-game physics fix from simulation alone; verify limits in [mhw-toolchain/reference/preview-limits.md](../mhw-toolchain/reference/preview-limits.md).
-4. **Independent second pass.** Before delivering, re-open the actual rendered images and inspect the final zip contents (not intermediate working directory files) to confirm the exact packaged build is what was reviewed `[measured]`.
+4. **Independent second pass.** Before delivering, re-open the actual rendered images and inspect the final zip contents (not intermediate working directory files) to confirm the exact packaged build is what was reviewed `[measured]`. For HelmFace characters run [`final_check.sh`](../../scripts/hjt_port_kit/README.md) on the zip and show only its pictures: they carry the zip's md5.
 
 ---
 

@@ -17,6 +17,10 @@ Run with any standard Python 3 interpreter (no `numpy` or `Pillow` required for 
 
 ---
 
+**Bigger tools with their own requirements:** [`hjt_port_kit/`](../../../scripts/hjt_port_kit/README.md) (game model -> zip, and `final_check.sh` for any HelmFace zip; Linux / WSL, `bpy`), [`weapon_effect_map/`](../../../scripts/README.md) (vanilla weapon effect facts).
+
+---
+
 ## 2. Standard Automation Patterns (When Writing Custom Build Scripts)
 
 When authoring project-specific build or patch scripts in `<WORKSPACE>`, follow these verified patterns (format details in [mhw-file-formats](../../mhw-file-formats/SKILL.md)):
