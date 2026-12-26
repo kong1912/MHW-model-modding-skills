@@ -88,6 +88,20 @@ Little-endian `u32` indices (`u32@N` = byte offset `4 * N`):
 | Eyes / lashes | `0.3` | `3.5` (or `5.5`) | Raise to `5.5` if an upper lid/lash band reads dark beside a `5.5` face |
 | Outline shell (`Out*`) | `0.3` (tinted) or `0.2` (flat black) | `3.5` (tinted) or `1.0` (flat black) | Matte `RMT_outline` (`roughness = 0.98`) |
 
+### Body Skin Darker Than the Face
+
+In game rips the body skin picture can be darker than the face picture. One glow number for all skin then leaves legs, hands and neck darker than the face. Measure the mean skin colour per picture, give the skin faces of each clothing part their own material (same textures), and raise only that material's `fEmissiveMapFactor`, the same number in R, G and B.
+
+| Chisa (Wuthering Waves), `fBaseMapFactor 0.2` | Skin colour in the picture | `fEmissiveMapFactor` |
+|---|---|---:|
+| Face | `255 / 222 / 213` | `6.5` |
+| Neck, chest | `245 / 208 / 202` | `7.3` |
+| Legs, arms, hands | `220 / 191 / 183` | `9` |
+| Hair, bangs | | `5.5` |
+| Clothes, eyes, rest | | `5` |
+
+Daylight look approved by the owner `[confirmed in game]`; dark places `[untested]`, high numbers can shine there. Raising all skin to `5.5` alone made no visible difference `[confirmed in game]`. When picking skin faces by hand, check the fingertips, the back of the neck and that no sock or shoe is included: they are easy to miss.
+
 ### UV-Covered Effective Emissive Calibration (`cece8258/mhwi-modding (MIT)` `X8` & `实战/05`) `[measured]`
 - Rasterize every UV triangle for a material (filtered by armor piece!) onto a `1024²` mask using **each triangle's own signed area** (`inside = (cross_sum * signed_area_2) < 0`) so mirrored UV islands are included.
 - Compute `Effective Emissive = fEmissiveMapFactor × mean(rgb[mask])` and overexposure share `mean(bright * EmiF >= 1.0)`.

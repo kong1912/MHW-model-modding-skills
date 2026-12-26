@@ -34,7 +34,8 @@ The character's own face shapes (blink, mouth, brows) are written into the helm 
 - One-sided keys only. Split a both-eyes shape down the middle with a soft edge, and leave out `まばたき`, `口角上げ`, `口角下げ`, or the movement is added twice.
 - All key values `0` at export. The outline shell gets the same shapes as the skin under it.
 - **Eye whites, lashes, brows, teeth, outline: 100 % head bone (`MhBone_004`).** Whites on the eye bones turned with the gaze and covered the lids `[confirmed in game]`.
-- **Only iris, pupil and highlights** go on the eye bones `315` / `328`, with a small share (`0.3` on both kit characters, the rest on the head). The game turns the eye around a point above and in front of an anime iris, so a full share pushes the iris out of place `[measured]`.
+- **Only iris, pupil and highlights** go on the eye bones `315` / `328`, with a small share (`0.3` on both kit characters, the rest on the head). The game turns the eye around a point above and in front of an anime iris, so a full share pushes the iris out of place `[measured]`. `0.2` also works `[confirmed in game]`.
+- **Never move the iris forward** to keep it out of the turning whites: it is then drawn on top of the eyelids as soon as she looks up or down `[confirmed in game]`. Leave the iris in place and move the **whites** back `1.5` to `2` mm. The **Make Eyes Look Around** button of [gacha-setup-mhw](https://github.com/kong1912/gacha-setup-mhw) does this and measures how far.
 - Export details: [Modding Toolkit guide](../../mhw-toolchain/reference/addons/mhw-modding-toolkit.md) §7. The whole route is scripted in [`hjt_port_kit`](../../../scripts/hjt_port_kit/README.md).
 
 ## 4. Eyes That Do Not Close
