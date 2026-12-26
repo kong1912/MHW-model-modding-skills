@@ -25,7 +25,7 @@ The counts are for the Chisa example. On another character write down your own; 
 | 11 | Per skeleton: **Clear Mark** (section 3), then **One-Click Create Chain** with "Create Directly" and "Auto Create Collection" | 27 body + 29 arm chains, none on arms, neck or fingers |
 | 12 | Active CTC Collection = **body**, **Create Full Body Collisions**, then **Set Cloth and Hair Physics** and **Add Head Ball** | 18 shapes + 1 ball |
 | 13 | Skin gets its own material where its picture is darker than the face ([glow](../../mhw-textures-paint/reference/formats-glow.md) §5), then **Rename Meshes** | Part name after `__` = material name |
-| 14 | Unhide everything (`Alt+H`), **MRL3 Generator** once per piece, Toon on; outline materials `Surface Coef` second number `225` -> `17`; glow numbers | One material per part |
+| 14 | Unhide everything (`Alt+H`), **MRL3 Generator** once per piece, Toon on; outline materials `Surface Coef` second number `225` -> `17`; see-through cloth `Surface Coef` `1 / 17` and `Alpha Coef` `128 / 112 / 5 / 0`; glow numbers | One material per part |
 | 15 | **Straighten every skeleton** (section 4), then **Check My Mod** | No crosses |
 | 16 | Export `.mod3` (Invisible Mantles Mod Fix off), `.mrl3`, `.ctc` + `.ccl` | The two `.ccl` files: 1,232 bytes and 16 bytes. Copy the big one over the empty one and keep the file name |
 | 17 | Blank `.mod3` for waist and leg, a neutral `.evhl` for the helm, zip `nativePC` | [`final_check.sh`](../../../scripts/hjt_port_kit/README.md) on the zip |
