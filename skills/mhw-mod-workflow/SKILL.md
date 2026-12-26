@@ -46,7 +46,7 @@ Related skills:
 1. **Clarify intent before touching files.** Distinguish a question ("is this expected?"), an audit/list request, a design option comparison, and an actual build/fix request. Do not build when only an answer or option list was requested.
 2. **Inventory source presets first.** For any outfit variant (coat off, hat off, alternate palette), inspect the source asset's built-in morphs, material/UV toggles, alternate textures, and mesh groups before hand-editing geometry `[confirmed in game]`. Rebuilding a variant manually often re-solves problems the source author already handled.
 3. **Identify target slot and dependencies.** Confirm the target armor folder (`plNNN_MMMM`, looked up via [armor_id_lookup.py](../../scripts/armor_id_lookup.py)), required runtime plugins (Stracker's Loader, HelmFace, PartPhysics), and any installed mods sharing the same armor slot or texture paths.
-4. **Game rips from HJT Studio** (`.fbx` / `.uemodel` packs): follow [reference/hjtstudio-sources.md](reference/hjtstudio-sources.md) for import, the hidden stencil/outline meshes that must be deleted, and which textures never go into MHW slots. New ports use the [port kit](../../scripts/hjt_port_kit/README.md).
+4. **Game rips from HJT Studio** (`.fbx` / `.uemodel` packs): follow [reference/hjtstudio-sources.md](reference/hjtstudio-sources.md) for import, the hidden stencil/outline meshes that must be deleted, and which textures never go into MHW slots. New ports use the [port kit](../../scripts/hjt_port_kit/README.md); a port clicked in Blender with add-on buttons follows [reference/button-route.md](reference/button-route.md).
 5. **Preserve author proportions.** Do not alter a model's original sculpted shapes as a workaround for a rigging, weight, or physics fault; restoring the original shape is a valid diagnostic test `[confirmed in game]` (also documented in `cece8258/mhwi-modding (MIT)`).
 
 ---
@@ -78,10 +78,11 @@ Related skills:
    2. Verify only planned files and vertices changed (e.g., weight edits touch only weight/bone-index bytes on allowed vertices; never match bones by numeric ID across different pieces because bone IDs repeat per piece).
    3. Run a same-skeleton pose sanity check confirming `0.0 cm` unintended drift outside the edited region.
    4. Render whole-body idle + posed views (front/side/back) plus close-ups of every modified area with nothing hidden.
-6. **Keep `.mod3` physics bones and `.ctc` rest frames synchronized.** Moving chained physics bone positions in a `.mod3` without recomputing the matching `.ctc` node rest-frame matrices causes the in-game solver to snap joints back and tear cloth `[confirmed in game]`. Either edit vertices only, or update bone positions and `.ctc` node matrices together.
-7. **Make patch pipelines idempotent.** Always recompute in-place binary patches from immutable `.bak` originals (and exclude `.bak*` files during zip packaging) so repeated runs never double-apply offsets or overwrite prior fixes (also in `cece8258/mhwi-modding (MIT)` `[measured]`).
-8. **Weapon ports: align to the vanilla weapon, never by eye.** Import the slot's vanilla weapon `.mod3` beside the custom mesh and match the handle centre line, the guard, both hand-contact zones and the tip bone (`200`). Grip shifts guessed by eye pull the second hand off the handle `[confirmed in game]` (Long Sword, Sword and Shield).
-9. **Rigid (non-folding) Heavy Bowgun.** Weighting the whole Heavy Bowgun mesh 100% to the weapon root bone removes the bent, folded look when sheathed. Tell the owner the trade-off first: the gun still follows the vanilla back-sheathe bone angle, so it may sit at a slightly odd angle on the back `[confirmed in game]`.
+6. **Export with a straight skeleton.** The exporter bakes the current pose into the mesh but not into the bones, and no file check sees it. Clear the pose of every armature first ([button route](reference/button-route.md) §4) `[confirmed in game]`.
+7. **Keep `.mod3` physics bones and `.ctc` rest frames synchronized.** Moving chained physics bone positions in a `.mod3` without recomputing the matching `.ctc` node rest-frame matrices causes the in-game solver to snap joints back and tear cloth `[confirmed in game]`. Either edit vertices only, or update bone positions and `.ctc` node matrices together.
+8. **Make patch pipelines idempotent.** Always recompute in-place binary patches from immutable `.bak` originals (and exclude `.bak*` files during zip packaging) so repeated runs never double-apply offsets or overwrite prior fixes (also in `cece8258/mhwi-modding (MIT)` `[measured]`).
+9. **Weapon ports: align to the vanilla weapon, never by eye.** Import the slot's vanilla weapon `.mod3` beside the custom mesh and match the handle centre line, the guard, both hand-contact zones and the tip bone (`200`). Grip shifts guessed by eye pull the second hand off the handle `[confirmed in game]` (Long Sword, Sword and Shield).
+10. **Rigid (non-folding) Heavy Bowgun.** Weighting the whole Heavy Bowgun mesh 100% to the weapon root bone removes the bent, folded look when sheathed. Tell the owner the trade-off first: the gun still follows the vanilla back-sheathe bone angle, so it may sit at a slightly odd angle on the back `[confirmed in game]`.
 
 ---
 
@@ -122,3 +123,5 @@ Deliver one concise, actionable report per completed task (template in [referenc
 - **How to test** — toggle/restart instructions, required plugins/presets (e.g., HelmFace + PartPhysics + Face Preset 7), target armor piece/slot, and any conflicting mods to disable.
 - **Known uncertainties / remaining items** — anything imperfect or unverified in game.
 - **Review visuals** — paths or links to before/after comparison sheets.
+
+For a video of the work (practice, recording, voice, subtitles, handover to another helper): [reference/tutorial-recording.md](reference/tutorial-recording.md).

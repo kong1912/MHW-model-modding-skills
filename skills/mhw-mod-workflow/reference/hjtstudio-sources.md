@@ -106,7 +106,9 @@ bpy.ops.mhw_gacha.run_zzz_mhw_prep(          # works for every game, the name is
 
 Give it the pack itself, not a model that is already imported: it reads the material files next to the model. It recognises the game, imports and clears the idle pose, deletes the layers from Section 3 and weapons, cuts single-mesh characters into face / hair / body, lines cloth that is open to the inside, builds outlines and writes `_BML` / `_NM` / `_RMT` as PNG with a list of `TexConv` flags. The report says `FAIL` (wrong), `WARN` (look at it) or `TODO` (a later step does it).
 
-**After it, in this order:** hunter skeleton and T-pose → armor pieces → HelmFace face ([mhw-faces](../../mhw-faces/SKILL.md)) → physics ([mhw-physics](../../mhw-physics/SKILL.md)) → export and `.tex` ([mhw-toolchain](../../mhw-toolchain/SKILL.md)) → `mod_verify.py` → game test. The add-on does none of these; the port kit in Section 9 does.
+**Buttons for the later steps** (face shapes, eyes, bone templates, cloth and hair physics, head ball, Check My Mod) and the full clicked route: [button-route.md](button-route.md).
+
+**After it, in this order:** hunter skeleton and T-pose → armor pieces → HelmFace face ([mhw-faces](../../mhw-faces/SKILL.md)) → physics ([mhw-physics](../../mhw-physics/SKILL.md)) → export and `.tex` ([mhw-toolchain](../../mhw-toolchain/SKILL.md)) → `mod_verify.py` → game test. The add-on's buttons help with some of these; the port kit in Section 9 does them all without clicks.
 
 Limits `[measured]`:
 - **After any weight change** (skeleton, face bones, cloth chains) run `bpy.ops.mhw_gacha.sync_face_outline_weights()`, or outlines and linings slide through the cloth `[inferred]`.
@@ -127,7 +129,7 @@ Per-game facts from the two finished characters `[measured]`:
 | | Honkai: Star Rail (Sparxie) | Wuthering Waves (Chisa) |
 |---|---|---|
 | Body bones | `Root_M`, `Spine1_M`, `Chest_M`; `Scapula` = shoulder, `Shoulder` = upper arm, `Toes`, `PinkyFinger` | `Bip001...`; elbow, knee and upper-leg helper bones share their weight between two joints |
-| Eyes | Part of the face mesh: the iris is every face weighted to `eyeEnd_*`; no forward shift | Own material, whites and iris in one mesh: split by colour; iris 3 mm forward |
+| Eyes | Part of the face mesh: the iris is every face weighted to `eyeEnd_*`; no forward shift | Own material, whites and iris in one mesh: split by colour. Never move the iris forward, it is then drawn over the eyelids `[confirmed in game]`; move the whites back 1.5 to 2 mm instead |
 | Blink shape | `Eye_Close02`, needs `x1.25` | `E_Close` |
 | Skin and cloth | Share one picture: pick skin faces by colour and give them their own glow | Same |
 | Watch out | Body picture is 4096x2048: make it square first | Physics ids run out: drop every second joint in long chains, let neighbouring back-hair strands share joints |

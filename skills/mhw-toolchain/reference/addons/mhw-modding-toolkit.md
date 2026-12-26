@@ -152,3 +152,14 @@ Checked against the `2.15.2` release (GitHub `main`, 2026-12-19) and live-tested
 | Format | The toolkit writes `MHWKEYS` v2. Its exporter's guide asks for v1 with plugin `1.0.3`, so use a newer plugin (`1.1.3` was the one used in game) | `[measured]` |
 | Size | Seams get about `2 %` more points than the normal export; positions, UVs and weights stay the same | `[measured]` |
 | Mantles fix | `MOD3_EXPORT_SETTINGS["invisibleMantlesModFix"]` in `games/mhwi/batch_export.py` is still `True`: set it to `False`, or `mod_verify.py` fails on a material that is missing from the `.mrl3` | `[measured]` |
+
+## 8. MHWI Buttons in 2.15.4
+
+Used for one full port in Blender `4.5.9`, first by script, then with the mouse. The order of steps and their counts: [button route](../../../mhw-mod-workflow/reference/button-route.md).
+
+| Topic | What to know | Tag |
+|---|---|---|
+| **One-Click Convert World Model** | Takes any bone template from `assets/presets/import`. The toolkit brings none for Wuthering Waves, Star Rail or Genshin Impact; **Add Bone Templates** in [gacha-setup-mhw](https://github.com/kong1912/gacha-setup-mhw) installs them. Bone names are compared without `_` and capitals | `[confirmed in game]` (Wuthering Waves), `[untested]` (the others) |
+| **One-Click Create Chain** (`mhwi.auto_create_chains`) | "Create Directly" shows only when no bone is marked as a chain head. After Convert there are old marks, so neck, arms and fingers get chains. Press **Clear Mark** (`modder.clear_chain_role`) on all bones first | `[measured]` |
+| **Create Full Body Collisions** | Fills only the active CTC collection. Set it to the body first, then copy the exported body `.ccl` over the empty one of the other piece | `[measured]` |
+| **Rename Physics Bones** | "Use the Remove Physics Limit plugin" = PartPhysics. The window shows which body region goes to which piece | `[confirmed in game]` |

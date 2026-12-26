@@ -96,6 +96,8 @@ Related topic skills: `mhw-faces`, `mhw-textures-paint`, `mhw-physics`, `mhw-eff
 | Pendant separates from necklace chain | Pendant weighted to a different bone than the chain links | Render weights on pendant and links | Bind pendant rigidly to the link bone it hangs from | — | `[measured]` |
 | Upper back hair above nape swings like a solid helmet block | `81–94%` of hair above the nape sits on chains rooted at the crown | Measure weight share above nape line | Anchor hair above the nape line rigidly to the head bone | — | `[measured]` |
 | Palico armour piece has zero physics | Piece built from a raw renamed hunter `.mod3` | Swap in a known-working Palico piece | Rebuild on a genuine Palico `.mod3` header | Swapping body vs. helm piece; blaming base `.ctc` | `[confirmed in game]` |
+| Neck, arms or fingers swing like cloth | One-Click Create Chain used the chain marks that Convert left on the hunter's own bones; the window hid "Create Directly" | List chain bones: any id below `150` is a real body bone | Delete the chains, Pose Mode, `A`, **Clear Mark**, `Alt+A`, then create again with "Create Directly" ([button route](../../mhw-mod-workflow/reference/button-route.md) §3) | Changing angle limits | `[measured]` |
+| Cloth of one piece falls through the body, the other piece is fine | Create Full Body Collisions filled only the active CTC collection; the other `.ccl` is empty | File size: an empty `.ccl` is `16` bytes | Copy the full `.ccl` over the empty one, keep the piece's file name | More collision radius | `[measured]` |
 
 ---
 
@@ -109,6 +111,7 @@ Related topic skills: `mhw-faces`, `mhw-textures-paint`, `mhw-physics`, `mhw-eff
 | Slit opens at shoulder after smoothing weights | Weight smoothing processed split skin meshes independently, pulling boundary vertices apart | Render seam with backface culling | Smooth split meshes jointly or revert smoothing | — | `[measured]` |
 | Gap opens at coat waist when arm raises | Earlier edit rotated only the upper row across an unwelded waist seam | Align meshes (scale + offset) and compare seam rows | Transform both seam rows together or weld | Blaming coat arm weights (meshes were unaligned during comparison) | `[measured]` |
 | Gauntlet claw segments splay apart | Claw knuckles sit `9–24 cm` away from the vanilla finger joints they inherit rotation from | Measure finger joint to claw knuckle distance | Align finger joint positions to the claw knuckles | — | `[measured]` |
+| One forearm (or another limb) is broken or twisted in every animation; Blender and all file checks look fine | The skeleton was still posed at export: the pose is baked into the mesh, the bones are written at rest | Compare the mesh with the last good build: only the points of that limb moved and no bone did. In Blender, look for a `matrix_basis` that is not identity | Clear the pose on every armature (`A`, `Alt+G`, `Alt+R`, `Alt+S`) and export that piece again ([button route](../../mhw-mod-workflow/reference/button-route.md) §4) | Repainting weights, changing the bone template | `[confirmed in game]` (fault), `[measured]` (fix) |
 
 ---
 
